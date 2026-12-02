@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#cfe8b0;--bg-dot:#bcdc98;--card:#fffdf5;--soft:#f3f7e8;--ink:#111111;--muted:#4d5a3f;--line:#111111;--hair:#d9e4c6;
+:root{--h1:#e03a2a;--h2:#f2b705;--h3:#3fae3f;--h4:#17a9c4;--h5:#2f5bff;--bg:#cfe8b0;--bg-dot:#bcdc98;--card:#fffdf5;--soft:#f3f7e8;--ink:#111111;--muted:#4d5a3f;--line:#111111;--hair:#d9e4c6;
   --accent:#111111;--on-accent:#ffffff;--good:#1f7a1f;--bad:#c2261c;--warn:#d9480f;--pop:#ffd43b;--on-pop:#111111;
   --shadow:4px 4px 0 #111111;--shadow-sm:2px 2px 0 #111111;
   --c1:var(--ink);--c2:#c2261c;--c3:#1f7a1f;--c4:#d9480f;--c5:#3b5bdb;--c6:#9c36b5}
@@ -26,10 +26,10 @@ html[data-theme=night]{color-scheme:dark;--bg:#121a0f;--bg-dot:#1a2415;--card:#1
   --accent:#cfe8b0;--on-accent:#111111;--good:#8ce99a;--bad:#ff8f8f;--warn:#ffb457;--pop:#ffd43b;--on-pop:#111111;--shadow:4px 4px 0 #a8c489;--shadow-sm:2px 2px 0 #a8c489;
   --c2:#ff8f8f;--c3:#8ce99a;--c4:#ffb457;--c5:#91a7ff;--c6:#e599f7}
 html[data-theme=night] body{font-weight:500}
-html[data-theme=mono]{color-scheme:light;--bg:#ffffff;--bg-dot:#e9e9e9;--card:#ffffff;--soft:#f1f1f1;--ink:#000000;--muted:#555555;--line:#000000;--hair:#cfcfcf;
+html[data-theme=mono]{--h1:#000;--h2:#333;--h3:#666;--h4:#999;--h5:#c4c4c4;color-scheme:light;--bg:#ffffff;--bg-dot:#e9e9e9;--card:#ffffff;--soft:#f1f1f1;--ink:#000000;--muted:#555555;--line:#000000;--hair:#cfcfcf;
   --accent:#000000;--on-accent:#ffffff;--good:#000000;--bad:#5c5c5c;--warn:#000000;--pop:#000000;--on-pop:#ffffff;--shadow:4px 4px 0 #000;--shadow-sm:2px 2px 0 #000;
   --c2:#000;--c3:#000;--c4:#000;--c5:#000;--c6:#000}
-html[data-theme=noir]{color-scheme:dark;--bg:#000000;--bg-dot:#1d1d1d;--card:#000000;--soft:#141414;--ink:#ffffff;--muted:#b5b5b5;--line:#ffffff;--hair:#3c3c3c;
+html[data-theme=noir]{--h1:#fff;--h2:#ccc;--h3:#999;--h4:#666;--h5:#444;color-scheme:dark;--bg:#000000;--bg-dot:#1d1d1d;--card:#000000;--soft:#141414;--ink:#ffffff;--muted:#b5b5b5;--line:#ffffff;--hair:#3c3c3c;
   --accent:#ffffff;--on-accent:#000000;--good:#ffffff;--bad:#a8a8a8;--warn:#ffffff;--pop:#ffffff;--on-pop:#000000;--shadow:4px 4px 0 #ffffff;--shadow-sm:2px 2px 0 #ffffff;
   --c2:#fff;--c3:#fff;--c4:#fff;--c5:#fff;--c6:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -211,7 +211,10 @@ const zone=(k,v)=>v==null?"":(([l,c])=>`<i class="z-${c}">${l}</i>`)(Z[k](v));
 /* ---------- chart ---------- */
 const DASH=["","6 4","2 3","10 4 2 4","1 4","8 3"];
 const charts=[];
+const HEAT={"c-z":[-.5,7],"u-z":[-.5,7],"c-may":[.6,2.4],"c-mvrv":[.8,3.5],"u-mvrv":[.8,3.5],"c-nupl":[-.25,.75],"u-nupl":[-.25,.75],"c-prof":[40,98],"c-sopr":[.97,1.04],"u-sopr":[.97,1.04],"u-lso":[1,5],"c-vdd":[.5,3],"c-pu":[.5,4],"c-fg":[10,90],"u-mn2":[.9,1.4],"c-cdd":"auto","u-cdd":"auto","u-vdd":"auto","u-live":"auto","c-nvt":"auto","c-fr":"auto","u-mn1":"auto","c-aa":"auto","c-tx":"auto","c-xs":"auto","c-stb":"auto","c-etfh":"auto","c-hp":"auto","c-fee":"auto","c-oi":"auto","u-old":"auto"};
 function chart(el,series,o={}){const c={el,series,o};charts.push(c);
+  if(o.px==null)o.px=!series.some(s=>s&&/^price$/i.test(s.name));
+  if(o.heat==null&&!o.bars)o.heat=HEAT[el.id];c.gid="hg"+charts.length;
   const all=series.filter(s=>s&&s.d&&s.d.t.length);
   if(all.length){c.fx0=Math.min(...all.map(s=>s.d.t[0]));c.fx1=Math.max(...all.map(s=>s.d.t.at(-1)));
     if(c.fx1-c.fx0>60){const w=document.createElement("div");w.innerHTML=`<div class="dr"></div><div class="drl"><span class="a"></span><button type="button">Reset</button><span class="b"></span></div>`;el.querySelector(".readout").before(w);
@@ -248,26 +251,36 @@ function draw(c){
   if(c.o.zfit){y0=Math.min(y0,c.o.zfit[0]);y1=Math.max(y1,c.o.zfit[1])}
   if(c.o.zero){y0=Math.min(y0,0);y1=Math.max(y1,0)}
   const ty=log?(v=>Math.log10(Math.max(v,1e-12))):(v=>v);let a=ty(y0),b=ty(y1);if(a===b){a-=1;b+=1}const pad=(b-a)*.06;a-=pad;b+=pad;
-  const L=6,R=W<520?44:56,T=8,B=20,iw=W-L-R,ih=H-T-B;
-  const X=t=>L+(t-x0)/(x1-x0||1)*iw,Y=v=>T+(1-(ty(v)-a)/(b-a))*ih;
   const fmt=c.o.fmt||(v=>num(v));
+  let P=null;if(c.o.px&&B&&B.price){const t=[],v=[];B.price.t.forEach((x,j)=>{const y=B.price.v[j];if(x>=x0&&x<=x1&&y>0){t.push(x);v.push(y)}});if(t.length>1)P={t,v}}
+  let pa=0,pb=1;if(P){pa=Math.log10(Math.min(...P.v));pb=Math.log10(Math.max(...P.v));if(pa===pb){pa-=.5;pb+=.5}const pp=(pb-pa)*.06;pa-=pp;pb+=pp}
+  const L=P?Math.max(30,8+6.4*Math.max(fmt(y0).length,fmt(y1).length)):6,R=W<520?44:56,T=8,B2=20,iw=W-L-R,ih=H-T-B2;
+  const X=t=>L+(t-x0)/(x1-x0||1)*iw,Y=v=>T+(1-(ty(v)-a)/(b-a))*ih,YP=v=>T+(1-(Math.log10(v)-pa)/(pb-pa))*ih;
   let ticks=[];if(log){for(let e=Math.floor(a);e<=Math.ceil(b);e++)for(const m of[1,2,5]){const v=m*10**e;if(ty(v)>=a&&ty(v)<=b)ticks.push(v)}if(ticks.length>7)ticks=ticks.filter(v=>String(v)[0]==="1")}else{const st=niceStep((b-a)/5);for(let v=Math.ceil(a/st)*st;v<=b;v+=st)ticks.push(+v.toPrecision(10))}
   const xt=[];const yrs=(x1-x0)/365;const d0=new Date(x0*DAY),d1=new Date(x1*DAY);
   if(yrs>2.5){for(let y=d0.getUTCFullYear()+1;y<=d1.getUTCFullYear();y+=Math.ceil(yrs/6))xt.push([Date.UTC(y,0,1)/DAY,String(y)])}
   else{const step=yrs>1.2?3:yrs>.5?2:1;for(let d=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+1,1));d<=d1;d.setUTCMonth(d.getUTCMonth()+step))xt.push([d/DAY,d.toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"})])}
   let h=(c.o.zones||[]).map(z=>{const lo=Math.max(z.lo??-1e18,log?1e-12:-1e18),yA=Math.min(Math.max(Y(z.hi??1e18),T),T+ih),yB=Math.min(Math.max(Y(lo),T),T+ih);return yB-yA>0.5?`<rect x="${L}" y="${yA}" width="${iw}" height="${yB-yA}" fill="var(--${z.c})" opacity=".14"/>`+(z.label&&yB-yA>14?`<text x="${L+4}" y="${yA+11}" fill="var(--${z.c})" style="font-weight:700">${esc(z.label)}</text>`:""):""}).join("");
   h+=`<g class="grid">${ticks.map(v=>`<line x1="${L}" x2="${L+iw}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("")}</g>`;
-  h+=ticks.map(v=>`<text x="${L+iw+5}" y="${Y(v)+3.5}">${esc(fmt(v))}</text>`).join("");
+  h+=ticks.map(v=>P?`<text x="${L-4}" y="${Y(v)+3.5}" text-anchor="end">${esc(fmt(v))}</text>`:`<text x="${L+iw+5}" y="${Y(v)+3.5}">${esc(fmt(v))}</text>`).join("");
+  if(P){let pt=[];for(let e=Math.floor(pa);e<=Math.ceil(pb);e++)for(const m of[1,2,5]){const v=m*10**e,l=Math.log10(v);if(l>=pa&&l<=pb)pt.push(v)}if(pt.length>6)pt=pt.filter(v=>String(v)[0]==="1");h+=pt.map(v=>`<text x="${L+iw+5}" y="${YP(v)+3.5}" style="opacity:.75">${esc(usd(v,0))}</text>`).join("")}
   h+=xt.filter(([t])=>t>=x0&&t<=x1).map(([t,l])=>`<text x="${X(t)}" y="${H-5}" text-anchor="middle">${esc(l)}</text>`).join("");
   for(const r of c.o.refs||[])if(!log||r.y>0){const y=Y(r.y);if(y>=T&&y<=T+ih)h+=`<line x1="${L}" x2="${L+iw}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${L+iw-4}" y="${y-4}" text-anchor="end">${esc(r.label||fmt(r.y))}</text>`}
   if(c.o.bars){for(const s of ser){const bw=Math.max(1,iw/s.t.length*.8),y0p=Y(log?Math.max(y0,1e-9):0);s.t.forEach((t,i)=>{const y=Y(s.v[i]);h+=`<rect x="${X(t)-bw/2}" y="${Math.min(y,y0p)}" width="${bw}" height="${Math.abs(y0p-y)}" fill="${s.v[i]>=0?"var(--c3)":"var(--c2)"}"/>`})}}
-  else for(const s of ser){let p="";const step=Math.max(1,Math.floor(s.t.length/(iw*1.5)));for(let i=0;i<s.t.length;i+=step)p+=(p?"L":"M")+X(s.t[i]).toFixed(1)+" "+Y(s.v[i]).toFixed(1);const i=s.t.length-1;p+="L"+X(s.t[i]).toFixed(1)+" "+Y(s.v[i]).toFixed(1);h+=`<path d="${p}" fill="none" stroke="var(--c${s.c||s.k+1})" stroke-width="${s.w||(s.k?1.8:2.4)}" stroke-dasharray="${DASH[s.k]||""}" stroke-linejoin="round"/>`}
+  else{
+  let hd=null;const hr=c.o.heat;if(hr&&ser[0]){let lo,hi;if(hr==="auto"){const vs=[...ser[0].v].sort((p,q)=>p-q);lo=vs[Math.floor(vs.length*.05)];hi=vs[Math.floor(vs.length*.95)]}else[lo,hi]=hr;if(log&&lo<=0)lo=Math.max(y0,1e-9);if(hi>lo)hd=[Y(hi),Y(lo)]}
+  if(hd){h=`<defs><linearGradient id="${c.gid}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${hd[0]}" y2="${hd[1]}"><stop offset="0" style="stop-color:var(--h1)"/><stop offset=".25" style="stop-color:var(--h2)"/><stop offset=".5" style="stop-color:var(--h3)"/><stop offset=".75" style="stop-color:var(--h4)"/><stop offset="1" style="stop-color:var(--h5)"/></linearGradient></defs>`+h;
+    const s=ser[0],step=Math.max(1,Math.floor(s.t.length/(iw*1.5)));let p="";for(let i=0;i<s.t.length;i+=step)p+=(p?"L":"M")+X(s.t[i]).toFixed(1)+" "+Y(s.v[i]).toFixed(1);
+    const base=Math.min(Math.max(Y(log?Math.max(y0,1e-9):Math.max(Math.min(0,y1),y0)),T),T+ih);
+    h+=`<path d="${p}L${X(s.t.at(-1)).toFixed(1)} ${base}L${X(s.t[0]).toFixed(1)} ${base}Z" fill="url(#${c.gid})" opacity=".2"/>`}
+  if(P){let p="";const step=Math.max(1,Math.floor(P.t.length/(iw*1.5)));for(let i=0;i<P.t.length;i+=step)p+=(p?"L":"M")+X(P.t[i]).toFixed(1)+" "+YP(P.v[i]).toFixed(1);h+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/>`}
+  for(const s of ser){let p="";const step=Math.max(1,Math.floor(s.t.length/(iw*1.5)));for(let i=0;i<s.t.length;i+=step)p+=(p?"L":"M")+X(s.t[i]).toFixed(1)+" "+Y(s.v[i]).toFixed(1);const i=s.t.length-1;p+="L"+X(s.t[i]).toFixed(1)+" "+Y(s.v[i]).toFixed(1);h+=`<path d="${p}" fill="none" stroke="${hd&&!s.k?`url(#${c.gid})`:`var(--c${s.c||s.k+1})`}" stroke-width="${s.w||(s.k?1.8:2.4)}" stroke-dasharray="${DASH[s.k]||""}" stroke-linejoin="round"/>`}}
   h+=`<line class="hx" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-width="1.2" visibility="hidden"/>`;
   fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${h}</svg>`;
-  leg.innerHTML=ser.map(s=>`<span><svg viewBox="0 0 22 8"><line x1="0" y1="4" x2="22" y2="4" stroke="var(--c${s.c||s.k+1})" stroke-width="2.6" stroke-dasharray="${DASH[s.k]||""}"/></svg>${esc(s.name)} <b>${esc(fmt(s.v.at(-1)))}</b></span>`).join("");
+  const hh=c.o.heat&&!c.o.bars;leg.innerHTML=(P?`<span><svg viewBox="0 0 22 8"><line x1="0" y1="4" x2="22" y2="4" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2"/></svg>BTC price <b>${esc(usd(P.v.at(-1),0))}</b></span>`:"")+ser.map(s=>`<span><svg viewBox="0 0 22 8">${hh&&!s.k?`<defs><linearGradient id="${c.gid}l"><stop offset="0" style="stop-color:var(--h5)"/><stop offset=".5" style="stop-color:var(--h3)"/><stop offset="1" style="stop-color:var(--h1)"/></linearGradient></defs>`:""}${hh&&!s.k?`<rect x="0" y="2" width="22" height="4" rx="2" fill="url(#${c.gid}l)"/>`:""}<line x1="0" y1="4" x2="22" y2="4" stroke="${hh&&!s.k?"none":`var(--c${s.c||s.k+1})`}" stroke-width="2.6" stroke-dasharray="${DASH[s.k]||""}"/></svg>${esc(s.name)} <b>${esc(fmt(s.v.at(-1)))}</b></span>`).join("");
   const ro=c.el.querySelector(".readout"),svg=fig.querySelector("svg"),hx=svg.querySelector(".hx");
   const move=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;const t=x0+(px-L)/iw*(x1-x0);if(t<x0||t>x1)return;hx.setAttribute("x1",X(t));hx.setAttribute("x2",X(t));hx.setAttribute("visibility","visible");
-    ro.textContent=fdate(Math.round(t))+" · "+ser.map(s=>{let lo=0,hi=s.t.length-1;while(lo<hi){const m=(lo+hi)>>1;s.t[m]<t?lo=m+1:hi=m}return s.name+" "+fmt(s.v[lo])}).join(" · ")};
+    ro.textContent=fdate(Math.round(t))+" · "+ser.map(s=>{let lo=0,hi=s.t.length-1;while(lo<hi){const m=(lo+hi)>>1;s.t[m]<t?lo=m+1:hi=m}return s.name+" "+fmt(s.v[lo])}).join(" · ")+(P?(()=>{let lo=0,hi=P.t.length-1;while(lo<hi){const m=(lo+hi)>>1;P.t[m]<t?lo=m+1:hi=m}return" · BTC "+usd(P.v[lo],0)})():"")};
   svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);
   svg.addEventListener("pointerleave",()=>{hx.setAttribute("visibility","hidden");ro.textContent=""});
 }
