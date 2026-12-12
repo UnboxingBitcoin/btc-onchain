@@ -1,0 +1,300 @@
+{
+ "metrics": {
+  "cm-PriceUSD": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-CapMrktCurUSD": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-CapMVRVCur": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-SplyCur": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-AdrActCnt": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-TxCnt": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-FeeTotNtv": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-HashRate": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-IssTotNtv": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-IssTotUSD": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "cm-FlowInExUSD": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5711
+  },
+  "cm-FlowOutExUSD": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5711
+  },
+  "cm-SplyExNtv": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5711
+  },
+  "cm-BlkCnt": {
+   "src": "coinmetrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 5824
+  },
+  "bg-sth-mvrv": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T08:46:01.924Z",
+   "last": 20777,
+   "n": 1455
+  },
+  "bg-sth-realized-price": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T11:10:42.521Z",
+   "last": 20777,
+   "n": 1446
+  },
+  "bg-lth-realized-price": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T11:10:42.521Z",
+   "last": 20777,
+   "n": 1446
+  },
+  "bg-sopr": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T08:46:01.924Z",
+   "last": 20777,
+   "n": 1455
+  },
+  "bg-sth-sopr": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T08:46:01.924Z",
+   "last": 20777,
+   "n": 1455
+  },
+  "bg-nupl": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T08:46:01.924Z",
+   "last": 20777,
+   "n": 1455
+  },
+  "bg-profit-loss": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-11-27T08:46:01.924Z",
+   "last": 20783,
+   "n": 1461
+  },
+  "mp-hashrate": {
+   "src": "mempool",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20799,
+   "n": 6553
+  },
+  "mp-difficulty": {
+   "src": "mempool",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20799,
+   "n": 472
+  },
+  "fng": {
+   "src": "alternative.me",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20799,
+   "n": 3233
+  },
+  "llama-stables": {
+   "src": "defillama",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20799,
+   "n": 3301
+  },
+  "farside-etf": {
+   "src": "farside",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 749
+  },
+  "cb-premium": {
+   "src": "coinbase/binance",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20799,
+   "n": 1500
+  },
+  "bg-coins-addr-100-10-BTC": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 1437
+  },
+  "bg-coins-addr-1K-100-BTC": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 1437
+  },
+  "bg-coins-addr-10K-1K-BTC": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 1437
+  },
+  "bg-coins-addr-10K-BTC": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 1437
+  },
+  "bg-true-market-mean": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T07:48:09.628Z",
+   "last": 20791,
+   "n": 1455
+  },
+  "bg-etf-btc-total": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20796,
+   "n": 719
+  },
+  "bg-etf-flow-btc": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20796,
+   "n": 719
+  },
+  "bg-funding-rate": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20790,
+   "n": 1454
+  },
+  "bg-open-interest-futures": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20797,
+   "n": 1447
+  },
+  "bg-btc-liquidations-1d": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 251
+  },
+  "bg-coins-addr-1-BTC": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 1437
+  },
+  "bg-coins-addr-10-1-BTC": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-12T07:50:46.077Z",
+   "last": 20798,
+   "n": 1437
+  },
+  "bg-investor-price": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20791,
+   "n": 1448
+  },
+  "bg-hashprice": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20791,
+   "n": 1455
+  },
+  "bg-nvts": {
+   "src": "bgeometrics",
+   "ok": true,
+   "at": "2026-12-11T20:02:40.235Z",
+   "last": 20791,
+   "n": 1455
+  }
+ },
+ "bgCursor": 11,
+ "updated": "2026-12-12T07:50:46.077Z"
+}
