@@ -321,7 +321,7 @@ html[data-design=graphite] .cscore{border-width:1px}
 </div>
 
 <div id="info-sheet" aria-hidden="true"><div class="is-bg"></div><div class="is-p" role="dialog" aria-modal="true" aria-labelledby="is-t"><div class="is-h"><b id="is-t"></b><button type="button" class="is-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="is-b"></div></div></div>
-<script src="info.js"></script>
+<script src="info.js?v=12"></script>
 <script>
 {
 const QS=new URLSearchParams(location.search);
@@ -610,6 +610,16 @@ function cardSound(){const x=SND.ctx;if(!SND.on||!x||x.state!=="running"||!SND.b
     sh.classList.add("open");sh.setAttribute("aria-hidden","false");document.documentElement.classList.add("info-open");sh.querySelector(".is-p").scrollTop=0;sh.querySelector(".is-x").focus({preventScroll:true})};
   document.addEventListener("click",e=>{const b=e.target.closest("[data-info]");if(b){e.preventDefault();e.stopPropagation();openInfo(b.dataset.info,b)}},true);
   sh.querySelector(".is-bg").addEventListener("click",close);sh.querySelector(".is-x").addEventListener("click",close);
+  // Swipe the sheet down to close it. A drag starts only when the text is scrolled to the top, so reading still scrolls normally.
+  {const pn=sh.querySelector(".is-p"),bg=sh.querySelector(".is-bg");let y0=0,dy=0,t0=0,drag=false,on=false;
+    const reset=()=>{pn.style.transition=pn.style.translate=bg.style.transition=bg.style.opacity=""};
+    pn.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;on=pn.scrollTop<=0;drag=false;y0=e.touches[0].clientY;dy=0;t0=Date.now();pn.style.transition="none"},{passive:true});
+    pn.addEventListener("touchmove",e=>{if(!on)return;dy=e.touches[0].clientY-y0;if(!drag){if(dy<-4){on=false;return}if(dy<6)return;drag=true}
+      e.preventDefault();const d=Math.max(0,dy);pn.style.translate=`0 ${d}px`;bg.style.opacity=String(Math.max(.2,1-d/400))},{passive:false});
+    const end=()=>{if(!drag){on=false;pn.style.transition="";return}drag=on=false;const v=dy/Math.max(1,Date.now()-t0);
+      if(dy>90||(dy>35&&v>.35)){pn.style.transition="translate .2s ease-in";bg.style.transition="opacity .2s";pn.style.translate=`0 ${pn.offsetHeight+60}px`;bg.style.opacity="0";setTimeout(()=>{close();reset()},200)}
+      else{pn.style.transition="translate .2s ease-out";bg.style.transition="opacity .2s";pn.style.translate="";bg.style.opacity="";setTimeout(reset,220)}};
+    pn.addEventListener("touchend",end);pn.addEventListener("touchcancel",end)}
   addEventListener("keydown",e=>{if(e.key==="Escape"&&sh.classList.contains("open")){e.preventDefault();e.stopImmediatePropagation();close()}},true)}
 const SECTIONS=[["snap","Snapshot"],["val","Valuation"],["pnl","Profit & loss"],["hold","Holders"],["utxo","UTXO (self-computed)"],["flow","Flows"],["mine","Miners"],["net","Network"],["deriv","Derivatives"],["live","Live mempool"],["data","Data status"]];
 $("nav").innerHTML=SECTIONS.map(([k,n])=>`<a class="chip" href="#${k}">${n.replace(/ \(.*\)$/,"")}</a>`).join("");
