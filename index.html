@@ -239,6 +239,33 @@ html[data-design=graphite] .seg-h b{font-family:"JetBrains Mono",ui-monospace,mo
 html[data-design=graphite] .seg-bar{border:0;height:16px;border-radius:8px;gap:3px}
 html[data-design=graphite] .foot{text-align:left;font-size:11.5px}
 html[data-design=graphite] .fig text.halo{stroke:var(--card)}
+
+/* ---------- Indicator explanations and menu sound ---------- */
+.info-btn{flex:none;position:relative;width:22px;height:22px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--muted);font:italic 700 12.5px/1 Georgia,"Times New Roman",serif;cursor:pointer;text-transform:none;letter-spacing:0}
+.info-btn::before{content:"";position:absolute;inset:-9px}
+.info-btn:hover,.info-btn:focus-visible{color:var(--ink)}
+html[data-design=graphite] .info-btn{color:var(--label)}html[data-design=graphite] .info-btn:hover{color:var(--ink)}
+.sigw{position:relative;display:grid;min-width:0}.sigw>.sig{height:100%}.sigw>.sig>span{padding-right:24px}
+.sigw>.info-btn{position:absolute;top:8px;right:8px;width:20px;height:20px;font-size:11.5px}
+html.info-open{overflow:hidden}
+#info-sheet{position:fixed;inset:0;z-index:300;display:none}#info-sheet.open{display:block}
+#info-sheet .is-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:isfade .15s ease-out}
+#info-sheet .is-p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,calc(100% - 32px));max-height:min(82vh,760px);overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:18px 20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:isup .18s ease-out}
+#info-sheet .is-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+#info-sheet .is-h b{flex:1;font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+#info-sheet .is-x{flex:none;width:36px;height:36px;margin:-4px -6px 0 0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+#info-sheet .is-x:hover,#info-sheet .is-x:focus-visible{color:var(--ink);border-color:var(--ink)}#info-sheet .is-x svg{width:16px;height:16px}
+#info-sheet h4{margin:16px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--label,var(--muted))}
+#info-sheet p{margin:0;font-size:15px;line-height:1.55}
+#info-sheet .is-l{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+#info-sheet .is-l li{font-size:14.5px;line-height:1.45;display:flex;gap:9px}#info-sheet .is-l li i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}
+#info-sheet .is-l li b{font-weight:700}
+@media(max-width:600px){#info-sheet .is-p{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:86vh;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom));animation:issheet .22s ease-out}#info-sheet .is-p::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}}
+@keyframes isfade{from{opacity:0}}@keyframes isup{from{opacity:0;transform:translate(-50%,-46%)}}@keyframes issheet{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#info-sheet .is-bg,#info-sheet .is-p{animation:none}}
+@media(max-width:400px){h1,html[data-design=graphite] h1{font-size:16px!important}.design button{font-size:11px}}
+@media(max-width:460px){header{gap:6px}header img{width:32px;height:32px}header .icon-btn{width:33px;height:33px}header .icon-btn svg{width:17px;height:17px}.design button{padding:4px 6px}html[data-design=graphite] h1{font-size:18px}}
+#sound-toggle .i-off{display:none}#sound-toggle.off .i-on{display:none}#sound-toggle.off .i-off{display:block}
 #mode-toggle .i-moon{display:none}html[data-mode=light] #mode-toggle .i-sun{display:none}html[data-mode=light] #mode-toggle .i-moon{display:block}
 </style>
 </head>
@@ -251,6 +278,7 @@ html[data-design=graphite] .fig text.halo{stroke:var(--card)}
       <div class="sub" id="asof">Loading…</div>
     </div>
     <div class="design" id="design" role="group" aria-label="Design"><button type="button" data-d="graphite">Graphite</button><button type="button" data-d="classic">Classic</button></div>
+    <button class="icon-btn" id="sound-toggle" type="button" aria-label="Menu sound on" aria-pressed="true" title="Menu sound"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.3 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="icon-btn" id="mode-toggle" type="button" aria-label="Switch to light mode" title="Light or dark"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="icon-btn" id="theme-toggle" aria-label="Classic colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
   </header>
@@ -271,6 +299,8 @@ html[data-design=graphite] .fig text.halo{stroke:var(--card)}
   <div class="foot">Data: Coin Metrics Community · BGeometrics · mempool.space — refreshed twice daily by GitHub Actions. Not investment advice.</div>
 </div>
 
+<div id="info-sheet" aria-hidden="true"><div class="is-bg"></div><div class="is-p" role="dialog" aria-modal="true" aria-labelledby="is-t"><div class="is-h"><b id="is-t"></b><button type="button" class="is-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="is-b"></div></div></div>
+<script src="info.js"></script>
 <script>
 {
 const QS=new URLSearchParams(location.search);
@@ -370,6 +400,7 @@ function chart(el,series,o={}){const c={el,series,o,hidden:new Set()};charts.pus
     b.innerHTML=`<svg class="i-ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
     h3.append(b);b.onclick=()=>FULL===c?closeFull():openFull(c);
     let vt=null;try{vt=verdict(c,h3.firstChild.textContent)}catch(e){console.error("verdict",el.id,e)}
+    if(window.INFO&&INFO[el.id]){const ib=document.createElement("button");ib.type="button";ib.className="info-btn";ib.dataset.info=el.id;ib.textContent="i";ib.setAttribute("aria-label","What is "+h3.firstChild.textContent.trim()+"?");ib.title="What this chart shows";h3.insertBefore(ib,b)}
     if(vt){const d=document.createElement("div");d.className="verdict";d.innerHTML=`<i class="vd ${vt[1]}"></i>${esc(vt[0])}`;h3.after(d)}}
   draw(c);new ResizeObserver(()=>draw(c)).observe(f);return c}
 // One plain-language line under each chart title, read from the latest values (not the zoomed window).
@@ -533,6 +564,30 @@ function redrawAll(){charts.forEach(c=>{c.win=null;c.sync&&c.sync();draw(c)})}
 const box=(title,lead,o={})=>`<div class="cbox" ${o.id?`id="${o.id}"`:""}><h3>${esc(title)}</h3>${lead?`<div class="lead">${lead}</div>`:""}<div class="fig" style="${o.h?`height:${o.h}px`:""}"></div><div class="legend"></div><div class="readout"></div></div>`;
 
 /* ---------- layout ---------- */
+// A soft card-flick sound when the menu highlight moves. Browsers allow sound only after the first tap or key press.
+const SND={on:(()=>{try{return localStorage.getItem("oc-sound")!=="off"}catch(e){return true}})(),ctx:null,last:0,buf:null};
+function sndUnlock(){if(SND.ctx){if(SND.ctx.state==="suspended")SND.ctx.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{SND.ctx=new A();const n=Math.floor(SND.ctx.sampleRate*.06),b=SND.ctx.createBuffer(1,n,SND.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);SND.buf=b;if(SND.ctx.state==="suspended")SND.ctx.resume()}catch(e){SND.ctx=null}}
+window.SND=SND;for(const ev of["pointerdown","keydown","touchend"])addEventListener(ev,sndUnlock,{passive:true});
+function cardSound(){const x=SND.ctx;if(!SND.on||!x||x.state!=="running"||!SND.buf)return;const now=performance.now();if(now-SND.last<85)return;SND.last=now;
+  const t=x.currentTime,src=x.createBufferSource(),bp=x.createBiquadFilter(),g=x.createGain();src.buffer=SND.buf;src.playbackRate.value=.9+Math.random()*.2;
+  bp.type="bandpass";bp.frequency.value=2400;bp.Q.value=.8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.055);
+  src.connect(bp).connect(g).connect(x.destination);src.start(t);src.stop(t+.07);
+  const o=x.createOscillator(),og=x.createGain();o.type="sine";o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(140,t+.04);
+  og.gain.setValueAtTime(.0001,t);og.gain.linearRampToValueAtTime(.07,t+.003);og.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(og).connect(x.destination);o.start(t);o.stop(t+.06)}
+{const b=$("sound-toggle"),set=()=>{b.classList.toggle("off",!SND.on);b.setAttribute("aria-pressed",SND.on);b.setAttribute("aria-label",SND.on?"Menu sound on":"Menu sound off");b.title=SND.on?"Menu sound: on":"Menu sound: off"};set();
+  b.addEventListener("click",()=>{SND.on=!SND.on;try{localStorage.setItem("oc-sound",SND.on?"on":"off")}catch(e){}set();if(SND.on){sndUnlock();SND.last=0;setTimeout(cardSound,30)}})}
+// Tap the small "i" beside an indicator to read what it shows, how it's worked out and how to read it.
+{const sh=$("info-sheet"),body=sh.querySelector(".is-b");let opener=null;
+  const close=()=>{if(!sh.classList.contains("open"))return;sh.classList.remove("open");sh.setAttribute("aria-hidden","true");document.documentElement.classList.remove("info-open");if(opener)opener.focus({preventScroll:true});opener=null};
+  window.openInfo=(k,from)=>{const d=window.INFO&&INFO[k];if(!d)return;opener=from||null;$("is-t").textContent=d.t;
+    const sec=(h,t)=>t?`<h4>${h}</h4><p>${esc(t)}</p>`:"";
+    const ch=from&&from.closest(".cbox"),c=ch&&charts.find(x=>x.el===ch);
+    const lines=d.l&&d.l.length?`<h4>Lines on this chart</h4><ul class="is-l">${d.l.map(([n,t],i)=>{let col="var(--muted)";if(c){const j=c.series.findIndex(s=>s&&s.name===n);const ln=j>=0&&ch.querySelector(`.legend [data-k="${j}"] line`);if(ln)col=ln.getAttribute("stroke")}else if(/price/i.test(n))col="var(--ink)";return`<li><i style="background:${col}"></i><span><b>${esc(n)}</b>: ${esc(t)}</span></li>`}).join("")}</ul>`:"";
+    body.innerHTML=sec("What it shows",d.w)+sec("How it's worked out",d.c)+sec("How to read it",d.r)+lines+sec("Keep in mind",d.n);
+    sh.classList.add("open");sh.setAttribute("aria-hidden","false");document.documentElement.classList.add("info-open");sh.querySelector(".is-p").scrollTop=0;sh.querySelector(".is-x").focus({preventScroll:true})};
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-info]");if(b){e.preventDefault();e.stopPropagation();openInfo(b.dataset.info,b)}},true);
+  sh.querySelector(".is-bg").addEventListener("click",close);sh.querySelector(".is-x").addEventListener("click",close);
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&sh.classList.contains("open")){e.preventDefault();e.stopImmediatePropagation();close()}},true)}
 const SECTIONS=[["snap","Snapshot"],["val","Valuation"],["pnl","Profit & loss"],["hold","Holders"],["utxo","UTXO (self-computed)"],["flow","Flows"],["mine","Miners"],["net","Network"],["deriv","Derivatives"],["live","Live mempool"],["data","Data status"]];
 $("nav").innerHTML=SECTIONS.map(([k,n])=>`<a class="chip" href="#${k}">${n.replace(/ \(.*\)$/,"")}</a>`).join("");
 // Light up the menu item for the section on screen. The current section is the last one whose top has passed a line a third of the way down.
@@ -541,7 +596,7 @@ $("nav").innerHTML=SECTIONS.map(([k,n])=>`<a class="chip" href="#${k}">${n.repla
   const spy=()=>{tick=0;setH();const line=nav.getBoundingClientRect().bottom+innerHeight*.3;let k=SECTIONS[0][0];
     if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=SECTIONS.at(-1)[0];
     else for(const [id] of SECTIONS){const e=$(id);if(e&&e.getBoundingClientRect().top<=line)k=id}
-    if(k===cur)return;cur=k;links.forEach(a=>{const on=a.hash==="#"+k;a.classList.toggle("cur",on);on?a.setAttribute("aria-current","location"):a.removeAttribute("aria-current")});
+    if(k===cur)return;const first=cur===null;cur=k;if(!first)cardSound();links.forEach(a=>{const on=a.hash==="#"+k;a.classList.toggle("cur",on);on?a.setAttribute("aria-current","location"):a.removeAttribute("aria-current")});
     const a=links.find(x=>x.hash==="#"+k);if(a&&nav.scrollWidth>nav.clientWidth){const l=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;nav.scrollTo({left:Math.max(0,l),behavior:"smooth"})}};
   addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(spy)},{passive:true});addEventListener("resize",()=>{cur=null;spy()});
   // A menu tap draws every section above the target first, so later loads don't push it out of view.
@@ -599,23 +654,23 @@ async snap(el){
   const p7=ago(B.price,7),p30=ago(B.price,30);
   const nv=last(nupl),pr=last(prof);
   const rows=[
-    ["MVRV",num(last(B.mvrv)),"mvrv",last(B.mvrv),lastT(B.mvrv),"val:c-mvrv"],
-    ["MVRV Z-score",num(last(B.z)),"z",last(B.z),lastT(B.z),"val:c-z"],
-    ["NUPL",num(nv),"nupl",nv,lastT(nupl),"pnl:c-nupl"],
-    ["STH MVRV",num(last(sthMV)),"sthmvrv",last(sthMV),lastT(sthMV),"val:c-mvrv"],
-    ["% supply in profit",pct(pr),"profit",pr,lastT(prof),"pnl:c-prof"],
-    ["SOPR",num(last(sopr),3),"sopr",last(sopr),lastT(sopr),"pnl:c-sopr"],
-    ["STH SOPR",num(last(sthSopr),3),"sopr",last(sthSopr),lastT(sthSopr),"pnl:c-sopr"],
-    ["Mayer multiple",num(may),"mayer",may,lp?Math.floor(Date.now()/DAY):lastT(B.price),"val:c-may"],
-    ["Puell multiple",num(pu),"puell",pu,lastT(iss),"mine:c-pu"],
-    ["Fear & Greed",lf?lf.v+" "+lf.cls:num(last(fg),0),"fg",lf?lf.v:last(fg),lf?lf.t:lastT(fg),"deriv:c-fg"],
+    ["MVRV",num(last(B.mvrv)),"mvrv",last(B.mvrv),lastT(B.mvrv),"val:c-mvrv","mvrv"],
+    ["MVRV Z-score",num(last(B.z)),"z",last(B.z),lastT(B.z),"val:c-z","z"],
+    ["NUPL",num(nv),"nupl",nv,lastT(nupl),"pnl:c-nupl","nupl"],
+    ["STH MVRV",num(last(sthMV)),"sthmvrv",last(sthMV),lastT(sthMV),"val:c-mvrv","sthmvrv"],
+    ["% supply in profit",pct(pr),"profit",pr,lastT(prof),"pnl:c-prof","profit"],
+    ["SOPR",num(last(sopr),3),"sopr",last(sopr),lastT(sopr),"pnl:c-sopr","sopr"],
+    ["STH SOPR",num(last(sthSopr),3),"sopr",last(sthSopr),lastT(sthSopr),"pnl:c-sopr","sthsopr"],
+    ["Mayer multiple",num(may),"mayer",may,lp?Math.floor(Date.now()/DAY):lastT(B.price),"val:c-may","mayer"],
+    ["Puell multiple",num(pu),"puell",pu,lastT(iss),"mine:c-pu","puell"],
+    ["Fear & Greed",lf?lf.v+" "+lf.cls:num(last(fg),0),"fg",lf?lf.v:last(fg),lf?lf.t:lastT(fg),"deriv:c-fg","fg"],
   ];
   const vote=rows.map(r=>r[3]==null?0:(Z[r[2]](r[3])[1]==="good"?1:Z[r[2]](r[3])[1]==="bad"?-1:0)),sc=vote.reduce((a,b)=>a+b,0),cnt=rows.filter(r=>r[3]!=null).length;
   el.innerHTML=`<div class="big"><b id="lp">${usd(p)}</b><span class="mono sub" id="lpt">${lp?"● LIVE":"Daily close"}</span><div class="sub">7d ${ch(p7?(p/p7-1)*100:null)}<br>30d ${ch(p30?(p/p30-1)*100:null)}</div></div>
   <h3>Where the signals stand</h3>
   ${cnt?(()=>{const g=vote.filter(x=>x>0).length,r=vote.filter(x=>x<0).length,n=cnt-g-r,seg=(k,col)=>k?`<i style="flex:${k};background:${col}"></i>`:"";return`<div class="seg"><div class="seg-h"><span>Cheap<b class="z-good">${g}</b></span><span>Fair<b class="z-n">${n}</b></span><span>Hot<b class="z-bad">${r}</b></span></div><div class="seg-bar" role="img" aria-label="${g} cheap, ${n} fair, ${r} hot">${seg(g,"var(--good)")}${seg(n,"color-mix(in srgb,var(--muted) 45%,transparent)")}${seg(r,"var(--bad)")}</div></div>`})():""}
-  <div class="lead">${cnt?`<b>${sc>0?"▲ Leaning cheap":sc<0?"▼ Leaning hot":"● Mixed"}</b>: ${vote.filter(x=>x>0).length} cheap, ${cnt-vote.filter(x=>x).length} fair and ${vote.filter(x=>x<0).length} hot, out of ${cnt} signals.`:""} Zones use conventional cycle thresholds. Tap a card to open its chart.</div>
-  <div class="sigs">${rows.map((r,i)=>{if(r[3]==null)return`<div class="sig"><span>${r[0]}</span><b>—</b><i class="z-n">no data</i></div>`;const [l,c]=Z[r[2]](r[3]),st=vote[i]>0?["Cheap","good"]:vote[i]<0?["Hot","bad"]:["Fair","n"];return`<button type="button" class="sig" data-go="${r[5]}" title="Open the ${esc(r[0])} chart · as of ${fdate(r[4])}"><span>${r[0]}</span><b>${esc(r[1])}</b><em class="pill p-${st[1]}">${st[0]}</em><i class="z-${c}">${l.replace(/^[▲▼●] /,"")}</i></button>`}).join("")}</div>
+  <div class="lead">${cnt?`<b>${sc>0?"▲ Leaning cheap":sc<0?"▼ Leaning hot":"● Mixed"}</b>: ${vote.filter(x=>x>0).length} cheap, ${cnt-vote.filter(x=>x).length} fair and ${vote.filter(x=>x<0).length} hot, out of ${cnt} signals.`:""} Zones use conventional cycle thresholds. Tap a card to open its chart, or the small i to learn what it means.</div>
+  <div class="sigs">${rows.map((r,i)=>{const ib=r[6]?`<button type="button" class="info-btn" data-info="${r[6]}" aria-label="What is ${esc(r[0])}?" title="What is ${esc(r[0])}?">i</button>`:"";if(r[3]==null)return`<div class="sigw"><div class="sig"><span>${r[0]}</span><b>—</b><i class="z-n">no data</i></div>${ib}</div>`;const [l,c]=Z[r[2]](r[3]),st=vote[i]>0?["Cheap","good"]:vote[i]<0?["Hot","bad"]:["Fair","n"];return`<div class="sigw"><button type="button" class="sig" data-go="${r[5]}" title="Open the ${esc(r[0])} chart · as of ${fdate(r[4])}"><span>${r[0]}</span><b>${esc(r[1])}</b><em class="pill p-${st[1]}">${st[0]}</em><i class="z-${c}">${l.replace(/^[▲▼●] /,"")}</i></button>${ib}</div>`}).join("")}</div>
   <div class="kpis">
     <div class="kpi"><span>Realized price</span><b>${usd(last(B.rp))}</b><i class="z-n">${vs(p,last(B.rp))}</i></div>
     <div class="kpi"><span>STH cost basis</span><b>${usd(last(sthRP))}</b><i class="z-n">${vs(p,last(sthRP))}</i></div>
