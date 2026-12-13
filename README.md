@@ -13,7 +13,7 @@ The switch sits in the header and is remembered per browser (`oc-design` in loca
 
 ## Charts
 
-Indicator charts show BTC price in its own log panel above the indicator, on the same date axis. The **Price** chip turns those panels off for every chart; the BTC price legend item hides it for one chart. Tap any legend item on a multi-line chart to hide or show that line. Hovering or touching a chart shows a tooltip with every value for that day.
+Indicator charts overlay BTC price on the same plot: price uses a log axis on the left, the indicator keeps its own axis on the right. Indicators that spike to extremes (all positive, with peaks far above the rest of the visible window) switch to a log scale, marked "LOG SCALE", while the **Log** chip is on. The **Price** chip turns the price line off for every chart; the BTC price legend item hides it for one chart. Tap any legend item on a multi-line chart to hide or show that line. Hovering or touching a chart shows a tooltip with every value for that day.
 
 ## How it works
 
