@@ -2,6 +2,14 @@
 // Each entry: t = name, w = what it shows, c = how it's worked out, r = how to read it, n = what to keep in mind,
 // l = the lines drawn on that chart. Keys are chart ids; u- charts reuse their c- twin where they match.
 window.INFO = {
+  "cs": {
+    t: "On-chain score",
+    w: "One number from 0 to 100 that combines seven of the most watched on-chain valuation indicators. Low means Bitcoin looks cheap on chain, high means it looks hot.",
+    c: "Each indicator is scaled to 0–100 between the level where past cycle lows formed (0) and the level where past cycle tops formed (100), and capped at both ends. The seven are MVRV (1 to 3.5), MVRV Z-score (0 to 7), NUPL (0 to 0.75), STH MVRV (0.8 to 1.5), supply in profit (50% to 95%), Mayer multiple (0.8 to 2.4) and Puell multiple (0.5 to 4). The score is the plain average of the seven, so each counts equally. A day needs at least five of them to get a score.",
+    r: "Under 25 is cheap: most indicators sit near where past cycle lows formed. 25 to 55 is neutral, 55 to 75 is heated, and above 75 is hot, the zone of past cycle tops. The rows under the score show which indicators pull it up or down.",
+    n: "The ranges come from past cycles, and recent tops have peaked lower than earlier ones, so a top may form before the score reaches 100. It is a valuation gauge, not a timing signal.",
+    l: [["On-chain score", "Daily average of the seven scaled indicators."], ["BTC price", "Daily close, on the left axis."]]
+  },
   "c-cb": {
     t: "Price vs cost bases",
     w: "Compares Bitcoin's price with the average price that different groups of holders paid for their coins. It shows at a glance which groups are sitting on profit and which are under water.",
@@ -333,3 +341,4 @@ INFO["u-nupl"].l = null;
 INFO["u-cb"].l = INFO["c-cb"].l.slice(0, 4);
 INFO["u-mvrv"].l = [["MVRV", "All coins."], ["STH", "Recent buyers."], ["LTH", "Long-term holders."]];
 INFO["sopr"] = INFO["c-sopr"]; INFO["mvrv"] = INFO["c-mvrv"]; INFO["z"] = INFO["c-z"]; INFO["nupl"] = INFO["c-nupl"]; INFO["profit"] = INFO["c-prof"]; INFO["mayer"] = INFO["c-may"]; INFO["puell"] = INFO["c-pu"]; INFO["fg"] = INFO["c-fg"];
+INFO["c-cs"] = INFO["cs"];

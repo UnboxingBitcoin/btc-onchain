@@ -265,6 +265,27 @@ html.info-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#info-sheet .is-bg,#info-sheet .is-p{animation:none}}
 @media(max-width:400px){h1,html[data-design=graphite] h1{font-size:16px!important}.design button{font-size:11px}}
 @media(max-width:460px){header{gap:6px}header img{width:32px;height:32px}header .icon-btn{width:33px;height:33px}header .icon-btn svg{width:17px;height:17px}.design button{padding:4px 6px}html[data-design=graphite] h1{font-size:18px}}
+
+/* ---------- Combined on-chain score ---------- */
+.cscore{border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:14px 15px 12px;margin:4px 0 6px}
+html[data-design=graphite] .cscore{border-width:1px}
+.cs-lbl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cs-num{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
+.cs-num b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:44px;font-weight:700;line-height:1}
+.cs-num>span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px;color:var(--muted)}
+.cs-num .pill{align-self:center;margin-left:4px}
+.cs-num .cs-ch{margin-left:auto;font-size:12.5px;color:var(--muted);align-self:center}
+.cs-bar{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--good) 0%,color-mix(in srgb,var(--muted) 45%,transparent) 40%,color-mix(in srgb,var(--muted) 45%,transparent) 55%,var(--warn) 72%,var(--bad) 100%)}
+.cs-bar i{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--soft)}
+.cs-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:5px 0 12px;text-transform:uppercase;letter-spacing:.05em}
+.cs-parts{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.cs-parts button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 62px 30px;align-items:center;gap:10px;padding:6px 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cs-parts button:hover,.cs-parts button:focus-visible{background:color-mix(in srgb,var(--muted) 12%,transparent)}
+.cs-parts span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-parts span em{font-style:normal;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;margin-left:6px}
+.cs-parts u{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden;text-decoration:none}.cs-parts u i{display:block;height:100%;border-radius:3px}
+.cs-parts b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;text-align:right}
+.cs-note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+.pill.p-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
 #sound-toggle .i-off{display:none}#sound-toggle.off .i-on{display:none}#sound-toggle.off .i-off{display:block}
 #mode-toggle .i-moon{display:none}html[data-mode=light] #mode-toggle .i-sun{display:none}html[data-mode=light] #mode-toggle .i-moon{display:block}
 </style>
@@ -365,6 +386,7 @@ const pctish=v=>v==null?null:(Math.abs(v)<=1.5?v*100:v); // BG sometimes gives 0
 
 /* ---------- zones ---------- */
 const Z={
+  cs:v=>v<25?["▲ Cheap","good"]:v<55?["● Neutral","n"]:v<75?["▼ Heated","warn"]:["▼ Hot","bad"],
   mvrv:v=>v<1?["▲ Undervalued","good"]:v<2.4?["● Neutral","n"]:v<3.5?["▼ Heated","warn"]:["▼ Overheated","bad"],
   z:v=>v<0?["▲ Deep value","good"]:v<3?["● Neutral","n"]:v<7?["▼ Heated","warn"]:["▼ Top zone","bad"],
   nupl:v=>v<0?["▲ Capitulation","good"]:v<.25?["● Hope / fear","n"]:v<.5?["● Optimism","n"]:v<.75?["▼ Belief / greed","warn"]:["▼ Euphoria","bad"],
@@ -381,7 +403,7 @@ const zone=(k,v)=>v==null?"":(([l,c])=>`<i class="z-${c}">${l}</i>`)(Z[k](v));
 const DASH=["","6 4","2 3","10 4 2 4","1 4","8 3"];
 const bwTheme=()=>DESIGN==="classic"&&(THEME==="mono"||THEME==="noir");
 const charts=[];
-const HEAT={"c-z":[-.5,7],"u-z":[-.5,7],"c-may":[.6,2.4],"c-mvrv":[.8,3.5],"u-mvrv":[.8,3.5],"c-nupl":[-.25,.75],"u-nupl":[-.25,.75],"c-prof":[40,98],"c-sopr":[.97,1.04],"u-sopr":[.97,1.04],"u-lso":[1,5],"c-vdd":[.5,3],"c-pu":[.5,4],"c-fg":[10,90],"u-mn2":[.9,1.4],"c-cdd":"auto","u-cdd":"auto","u-vdd":"auto","u-live":"auto","c-nvt":"auto","c-fr":"auto","u-mn1":"auto","c-aa":"auto","c-tx":"auto","c-xs":"auto","c-stb":"auto","c-etfh":"auto","c-hp":"auto","c-fee":"auto","c-oi":"auto","u-old":"auto"};
+const HEAT={"c-cs":[0,100],"c-z":[-.5,7],"u-z":[-.5,7],"c-may":[.6,2.4],"c-mvrv":[.8,3.5],"u-mvrv":[.8,3.5],"c-nupl":[-.25,.75],"u-nupl":[-.25,.75],"c-prof":[40,98],"c-sopr":[.97,1.04],"u-sopr":[.97,1.04],"u-lso":[1,5],"c-vdd":[.5,3],"c-pu":[.5,4],"c-fg":[10,90],"u-mn2":[.9,1.4],"c-cdd":"auto","u-cdd":"auto","u-vdd":"auto","u-live":"auto","c-nvt":"auto","c-fr":"auto","u-mn1":"auto","c-aa":"auto","c-tx":"auto","c-xs":"auto","c-stb":"auto","c-etfh":"auto","c-hp":"auto","c-fee":"auto","c-oi":"auto","u-old":"auto"};
 function chart(el,series,o={}){const c={el,series,o,hidden:new Set()};charts.push(c);
   if(o.px==null)o.px=!series.some(s=>s&&/^price$/i.test(s.name));
   // Heat colouring only on single-line charts: with several lines, each line keeps one solid colour so the legend reads plainly.
@@ -404,7 +426,7 @@ function chart(el,series,o={}){const c={el,series,o,hidden:new Set()};charts.pus
     if(vt){const d=document.createElement("div");d.className="verdict";d.innerHTML=`<i class="vd ${vt[1]}"></i>${esc(vt[0])}`;h3.after(d)}}
   draw(c);new ResizeObserver(()=>draw(c)).observe(f);return c}
 // One plain-language line under each chart title, read from the latest values (not the zoomed window).
-const VX={mvrv:{good:"the average coin is under water, a zone that has marked cycle lows",n:"between cost basis and the hot zone",warn:"well above cost basis, getting warm",bad:"far above cost basis, a zone that has marked tops"},
+const VX={cs:{good:"the indicators together sit in the zone that has marked cycle lows",n:"the indicators together are in the middle of their range",warn:"the indicators together are getting warm",bad:"the indicators together sit in the zone that has marked cycle tops"},mvrv:{good:"the average coin is under water, a zone that has marked cycle lows",n:"between cost basis and the hot zone",warn:"well above cost basis, getting warm",bad:"far above cost basis, a zone that has marked tops"},
   z:{good:"market cap is below realized value",n:"well short of the top zone at 7",warn:"getting closer to the top zone at 7",bad:"in the zone that has marked cycle tops"},
   nupl:{good:"holders as a group sit on a loss",n:"holders sit on a modest profit",warn:"holders sit on large profits",bad:"holders sit on extreme profits"},
   puell:{good:"miner income is far below its yearly norm",n:"miner income is near its yearly norm",warn:"miner income is well above its yearly norm",bad:"miner income is at an extreme"}};
@@ -415,7 +437,7 @@ function verdict(c,title){
     if(/%$/.test(f(b))){const d=b-a;return Math.abs(d)<.05?", flat over 30 days":`, ${d>0?"up":"down"} ${Math.abs(d).toFixed(1)} points over 30 days`}
     if(!a)return"";const d=(b/a-1)*100;return Math.abs(d)<.5?", flat over 30 days":`, ${d>0?"up":"down"} ${pct(Math.abs(d))} over 30 days`};
   const v=L(0),id=c.el.id.replace(/^[cu]-/,"");if(v==null)return null;
-  const zk={mvrv:"mvrv",z:"z",nupl:"nupl",may:"mayer",pu:"puell",fg:"fg",prof:"profit"}[id];
+  const zk={cs:"cs",mvrv:"mvrv",z:"z",nupl:"nupl",may:"mayer",pu:"puell",fg:"fg",prof:"profit"}[id];
   if(zk){const [l,k]=Z[zk](v),lab=l.replace(/^[▲▼●] /,"");
     if(zk==="mayer")return[`${f(v)}×: price is ${vs(v,1)} its 200-day average (${{good:"cheap zone",n:"normal range",warn:"stretched",bad:"overextended"}[k]})`,k];
     if(zk==="profit")return[`${pct(v,0)} of coins are in profit (${lab.toLowerCase()})`,k];
@@ -624,7 +646,18 @@ async function base(){
 }
 let B;
 async function X(g,c,bg){const u=UMETA?await U(g,c):null;return u||(bg?await S(bg):null)}
+// Combined on-chain score: each indicator is scaled to 0–100 between the line where it has marked lows (0) and where it has marked tops (100), then averaged with equal weight.
+const CS_PARTS=[["MVRV","mvrv",1,3.5,"val:c-mvrv",v=>v.toFixed(2)],["MVRV Z-score","z",0,7,"val:c-z",v=>v.toFixed(2)],["NUPL","nupl",0,.75,"pnl:c-nupl",v=>v.toFixed(2)],["STH MVRV","sthmvrv",.8,1.5,"val:c-mvrv",v=>v.toFixed(2)],["Supply in profit","profit",50,95,"pnl:c-prof",v=>v.toFixed(0)+"%"],["Mayer multiple","mayer",.8,2.4,"val:c-may",v=>v.toFixed(2)],["Puell multiple","puell",.5,4,"mine:c-pu",v=>v.toFixed(2)]];
+const csScale=(v,lo,hi)=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+function chainScore(series){const maps=series.map(d=>{const m=new Map();if(d)d.t.forEach((t,i)=>{const v=d.v[i];if(v!=null&&isFinite(v))m.set(t,v)});return m});
+  const ts=[...new Set(maps.flatMap(m=>[...m.keys()]))].sort((a,b)=>a-b),t=[],v=[];
+  // A series that hasn't updated yet keeps its last value for up to 14 days, so the newest day isn't scored on a partial set.
+  const seen=maps.map(()=>null);let now=[],last5=[];
+  for(const x of ts){let s=0,n=0;now=maps.map((m,i)=>{const y=m.get(x);if(y!=null)seen[i]=[x,y];return seen[i]&&x-seen[i][0]<=14?seen[i][1]:null});
+    now.forEach((y,i)=>{if(y!=null){s+=csScale(y,CS_PARTS[i][2],CS_PARTS[i][3]);n++}});if(n>=5){t.push(x);v.push(s/n);last5=now}}
+  return t.length?{t,v,parts:last5}:null}
 const ZN={
+  cs:[{hi:25,c:"good",label:"Cheap"},{lo:75,c:"bad",label:"Hot"}],
   mvrv:[{hi:1,c:"good",label:"Undervalued"},{lo:3.5,c:"bad",label:"Overheated"}],
   z:[{hi:0,c:"good",label:"Deep value"},{lo:7,c:"bad",label:"Top zone"}],
   nupl:[{hi:0,c:"good",label:"Capitulation"},{lo:.75,c:"bad",label:"Euphoria"}],
@@ -666,8 +699,17 @@ async snap(el){
     ["Puell multiple",num(pu),"puell",pu,lastT(iss),"mine:c-pu","puell"],
     ["Fear & Greed",lf?lf.v+" "+lf.cls:num(last(fg),0),"fg",lf?lf.v:last(fg),lf?lf.t:lastT(fg),"deriv:c-fg","fg"],
   ];
+  const csIn=[B.mvrv,B.z,nupl,sthMV,prof,combine(B.price,sma(B.price,200),(a,b)=>a/b),iss?combine(iss,sma(iss,365),(a,b)=>a/b):null],CS=chainScore(csIn);
+  const csHtml=(()=>{if(!CS)return"";const v=last(CS),[l,k]=Z.cs(v),a30=ago(CS,30),col={good:"var(--good)",n:"var(--muted)",warn:"var(--warn)",bad:"var(--bad)"};
+    const parts=CS_PARTS.map((q,i)=>{const x=CS.parts[i];if(x==null||!isFinite(x))return"";const sc=csScale(x,q[2],q[3]),kk=Z.cs(sc)[1];
+      return`<li><button type="button" data-go="${q[4]}" title="Open the ${esc(q[0])} chart"><span>${esc(q[0])}<em>${esc(q[5](x))}</em></span><u><i style="width:${Math.max(3,sc).toFixed(0)}%;background:${col[kk]}"></i></u><b>${sc.toFixed(0)}</b></button></li>`}).join("");
+    return`<div class="cscore"><div class="cs-lbl">On-chain score<button type="button" class="info-btn" data-info="cs" aria-label="What is the on-chain score?" title="What is the on-chain score?">i</button></div>
+    <div class="cs-num"><b>${v.toFixed(0)}</b><span>/ 100</span><em class="pill p-${k}">${l.replace(/^[▲▼●] /,"")}</em><span class="cs-ch">${fdate(lastT(CS))}${a30!=null?` · 30 days ago ${a30.toFixed(0)}`:""}</span></div>
+    <div class="cs-bar" role="img" aria-label="Score ${v.toFixed(0)} out of 100"><i style="left:${v.toFixed(1)}%"></i></div><div class="cs-ticks"><span>Cheap</span><span>Neutral</span><span>Hot</span></div>
+    <ul class="cs-parts">${parts}</ul><div class="cs-note">0 means every indicator sits where cycle lows formed, 100 where cycle tops formed. Each counts equally. Tap a row to open its chart.</div></div>`+box("On-chain score over time","The same score for every day, with price on the left axis.",{id:"c-cs"})})();
   const vote=rows.map(r=>r[3]==null?0:(Z[r[2]](r[3])[1]==="good"?1:Z[r[2]](r[3])[1]==="bad"?-1:0)),sc=vote.reduce((a,b)=>a+b,0),cnt=rows.filter(r=>r[3]!=null).length;
   el.innerHTML=`<div class="big"><b id="lp">${usd(p)}</b><span class="mono sub" id="lpt">${lp?"● LIVE":"Daily close"}</span><div class="sub">7d ${ch(p7?(p/p7-1)*100:null)}<br>30d ${ch(p30?(p/p30-1)*100:null)}</div></div>
+  ${csHtml}
   <h3>Where the signals stand</h3>
   ${cnt?(()=>{const g=vote.filter(x=>x>0).length,r=vote.filter(x=>x<0).length,n=cnt-g-r,seg=(k,col)=>k?`<i style="flex:${k};background:${col}"></i>`:"";return`<div class="seg"><div class="seg-h"><span>Cheap<b class="z-good">${g}</b></span><span>Fair<b class="z-n">${n}</b></span><span>Hot<b class="z-bad">${r}</b></span></div><div class="seg-bar" role="img" aria-label="${g} cheap, ${n} fair, ${r} hot">${seg(g,"var(--good)")}${seg(n,"color-mix(in srgb,var(--muted) 45%,transparent)")}${seg(r,"var(--bad)")}</div></div>`})():""}
   <div class="lead">${cnt?`<b>${sc>0?"▲ Leaning cheap":sc<0?"▼ Leaning hot":"● Mixed"}</b>: ${vote.filter(x=>x>0).length} cheap, ${cnt-vote.filter(x=>x).length} fair and ${vote.filter(x=>x<0).length} hot, out of ${cnt} signals.`:""} Zones use conventional cycle thresholds. Tap a card to open its chart, or the small i to learn what it means.</div>
@@ -680,6 +722,7 @@ async snap(el){
     <div class="kpi"><span>Realized cap</span><b>${usd(last(B.rc))}</b><i class="z-n">30d ${pct(ago(B.rc,30)?(last(B.rc)/ago(B.rc,30)-1)*100:null,2)}</i></div>
     <div class="kpi"><span>Hashrate</span><b>${hr?num(hashEH(last(sma(hr,7))),0)+" EH/s":"—"}</b><i class="z-n">7-day avg</i></div>
   </div>`;
+  if(CS){chart($("c-cs"),[{name:"On-chain score",d:CS}],{zones:ZN.cs,zfit:[0,100],fmt:v=>v.toFixed(0)});el.querySelector(".cs-parts").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goChart(...b.dataset.go.split(":"))})}
   el.querySelector(".sigs").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goChart(...b.dataset.go.split(":"))});
   if(lp)setInterval(async()=>{const v=await livePrice();if(v){$("lp").textContent=usd(v);$("lpt").textContent="● LIVE "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}},30000);
 },
