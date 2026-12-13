@@ -199,6 +199,9 @@ html[data-design=graphite] nav{border-bottom:1px solid var(--hair)}
 html[data-design=graphite] nav .chip{border-color:transparent;padding:6px 10px}
 html[data-design=graphite] .ctrl .chip{padding:6px 10px}
 html[data-design=graphite] nav .chip:hover{color:var(--ink)}
+nav a.cur{background:var(--accent);color:var(--on-accent)}
+html[data-design=graphite] nav a.cur{background:var(--soft);color:var(--ink);border-color:var(--on-line);box-shadow:inset 0 -2px 0 var(--label)}
+.section,.cbox{scroll-margin-top:calc(var(--navh,56px) + 8px)}
 @media(min-width:700px) and (max-width:1199px){html[data-design=graphite] nav .chip{padding:6px 8px}}
 html[data-design=graphite] .design{border-width:1px;box-shadow:none;background:transparent}
 html[data-design=graphite] .design button{color:var(--muted);font-weight:600}
@@ -399,6 +402,7 @@ function verdict(c,title){
     case"xf":return[v>0?`About ${f(v)} a day is leaving exchanges on net, a sign of holding`:`About ${f(Math.abs(v))} a day is moving onto exchanges on net, which can mean selling`,"n"];
     case"etf":{const w=D(0).v.slice(-7).reduce((a,b)=>a+b,0);return[`ETFs ${w>=0?"bought":"sold"} ${num(Math.abs(w),0)} ₿ net over the last 7 trading days`,"n"]}
     case"cbp":return[v>=0?"US buyers on Coinbase pay a premium, a sign of US demand":"Coinbase trades at a discount, so US demand is soft","n"];
+    case"liq":return[`Liquidations on the latest day: ${usd(v)}${trend(0)}`,"n"];
     case"fr":return[v>=0?"Funding is positive: longs pay shorts, so traders lean long":"Funding is negative: shorts pay longs, so traders lean short",v>0&&Math.abs(v)>.05?"warn":"n"];
   }
   const t=S.filter(x=>x&&x.d).length>1?`${title} (${S[0].name})`:title;
@@ -531,6 +535,20 @@ const box=(title,lead,o={})=>`<div class="cbox" ${o.id?`id="${o.id}"`:""}><h3>${
 /* ---------- layout ---------- */
 const SECTIONS=[["snap","Snapshot"],["val","Valuation"],["pnl","Profit & loss"],["hold","Holders"],["utxo","UTXO (self-computed)"],["flow","Flows"],["mine","Miners"],["net","Network"],["deriv","Derivatives"],["live","Live mempool"],["data","Data status"]];
 $("nav").innerHTML=SECTIONS.map(([k,n])=>`<a class="chip" href="#${k}">${n.replace(/ \(.*\)$/,"")}</a>`).join("");
+// Light up the menu item for the section on screen. The current section is the last one whose top has passed a line a third of the way down.
+{const nav=$("nav"),links=[...nav.querySelectorAll("a")];let cur=null,tick=0;
+  const setH=()=>document.documentElement.style.setProperty("--navh",nav.offsetHeight+"px");
+  const spy=()=>{tick=0;setH();const line=nav.getBoundingClientRect().bottom+innerHeight*.3;let k=SECTIONS[0][0];
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=SECTIONS.at(-1)[0];
+    else for(const [id] of SECTIONS){const e=$(id);if(e&&e.getBoundingClientRect().top<=line)k=id}
+    if(k===cur)return;cur=k;links.forEach(a=>{const on=a.hash==="#"+k;a.classList.toggle("cur",on);on?a.setAttribute("aria-current","location"):a.removeAttribute("aria-current")});
+    const a=links.find(x=>x.hash==="#"+k);if(a&&nav.scrollWidth>nav.clientWidth){const l=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;nav.scrollTo({left:Math.max(0,l),behavior:"smooth"})}};
+  addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(spy)},{passive:true});addEventListener("resize",()=>{cur=null;spy()});
+  // A menu tap draws every section above the target first, so later loads don't push it out of view.
+  nav.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const k=a.hash.slice(1);history.replaceState(null,"",a.hash);
+    const order=SECTIONS.map(x=>x[0]);$(k).scrollIntoView({behavior:"smooth",block:"start"});
+    if(typeof run==="function")Promise.all(order.slice(0,order.indexOf(k)+1).filter(x=>R[x]).map(run)).then(()=>requestAnimationFrame(()=>$(k).scrollIntoView({behavior:"smooth",block:"start"})))});
+  setTimeout(spy,0)}
 $("range").innerHTML=["1Y","2Y","4Y","ALL"].map(r=>`<button class="chip${r===RANGE?" on":""}" data-r="${r}">${r}</button>`).join("");
 const CY=new Date().getUTCFullYear();
 function gWin(){if(RANGE==="CUSTOM")return[store.gf||2014,store.gt||CY];const[a]=rangeWin();return[a===-Infinity?Y0:new Date(a*DAY).getUTCFullYear(),CY]}
