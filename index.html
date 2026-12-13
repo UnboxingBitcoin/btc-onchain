@@ -38,7 +38,7 @@ html,body{margin:0;color:var(--ink);font:15px/1.5 "Space Grotesk",system-ui,sans
 body{background-color:var(--bg);background-image:radial-gradient(var(--bg-dot) 1.2px,transparent 1.2px);background-size:16px 16px;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.wrap{max-width:none;padding-left:calc(24px + env(safe-area-inset-left));padding-right:calc(24px + env(safe-area-inset-right))}nav{margin:14px -24px 0;padding:10px 18px;flex-wrap:wrap;row-gap:4px;gap:2px}}
-@media(min-width:960px){.wrap{max-width:1600px}#main .section>.body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}#main .section>.body>:is(.big,.kpis,h3,.seg,.lead,table,.notice,.sub,details,.empty,#uk){grid-column:1/-1}#main .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:960px){.wrap{max-width:1600px}#main .section>.body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}#main .section>.body>:is(.big,.kpis,h3,.seg,.lead,table,.notice,.sub,details,.empty,#uk,.sigs){grid-column:1/-1}#main .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(min-width:1440px){#main .section>.body{grid-template-columns:repeat(3,minmax(0,1fr))}}
 header{display:flex;align-items:center;gap:12px}
 header img{width:44px;height:44px;flex:none}
@@ -77,6 +77,22 @@ td{padding:7px 4px;border-top:2px dashed var(--hair);vertical-align:top}
 td.n,th.n{text-align:right;font-family:"Space Mono",monospace;white-space:nowrap}
 .fig{position:relative;height:230px;margin:8px 0 2px;touch-action:pan-y}
 .fig.isempty{height:auto!important}
+.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 16px}
+@media(min-width:560px){.sigs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.sigs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sig{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n n" "v p" "z z";align-items:center;gap:3px 8px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px 11px;min-width:0}
+button.sig{cursor:pointer}button.sig:hover,button.sig:focus-visible{border-color:var(--ink)}
+.sig>span{grid-area:n;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig>b{grid-area:v;font-size:20px;font-weight:600;font-family:"JetBrains Mono",ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig>i{grid-area:z;font-style:normal;font-size:12px;line-height:1.3}
+.pill{grid-area:p;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.pill.p-good{color:var(--good);background:color-mix(in srgb,var(--good) 15%,transparent)}.pill.p-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+html[data-design=graphite] .sig{border-width:1px;background:var(--soft)}
+.verdict{font-size:13.5px;font-weight:600;margin:3px 0 2px;line-height:1.35}
+.verdict .vd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--muted)}
+.verdict .vd.good{background:var(--good)}.verdict .vd.bad{background:var(--bad)}.verdict .vd.warn{background:var(--warn)}
+.cbox.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--label,var(--warn));border-radius:12px}100%{box-shadow:0 0 0 3px transparent}}
 .cbox h3{display:flex;align-items:center;gap:8px}
 .fs-btn{margin-left:auto;flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;padding:0;font:inherit}
 .fs-btn:hover,.fs-btn:focus-visible{color:var(--ink);border-color:var(--ink)}
@@ -349,8 +365,46 @@ function chart(el,series,o={}){const c={el,series,o,hidden:new Set()};charts.pus
       w.querySelector("button").onclick=()=>{c.win=null;c.sync();draw(c)};lab()}}
   const h3=el.querySelector("h3");if(h3){const b=document.createElement("button");b.type="button";b.className="fs-btn";b.setAttribute("aria-label","Open "+h3.textContent+" full screen");b.title="Full screen";
     b.innerHTML=`<svg class="i-ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
-    h3.append(b);b.onclick=()=>FULL===c?closeFull():openFull(c)}
+    h3.append(b);b.onclick=()=>FULL===c?closeFull():openFull(c);
+    let vt=null;try{vt=verdict(c,h3.firstChild.textContent)}catch(e){console.error("verdict",el.id,e)}
+    if(vt){const d=document.createElement("div");d.className="verdict";d.innerHTML=`<i class="vd ${vt[1]}"></i>${esc(vt[0])}`;h3.after(d)}}
   draw(c);new ResizeObserver(()=>draw(c)).observe(f);return c}
+// One plain-language line under each chart title, read from the latest values (not the zoomed window).
+const VX={mvrv:{good:"the average coin is under water, a zone that has marked cycle lows",n:"between cost basis and the hot zone",warn:"well above cost basis, getting warm",bad:"far above cost basis, a zone that has marked tops"},
+  z:{good:"market cap is below realized value",n:"well short of the top zone at 7",warn:"getting closer to the top zone at 7",bad:"in the zone that has marked cycle tops"},
+  nupl:{good:"holders as a group sit on a loss",n:"holders sit on a modest profit",warn:"holders sit on large profits",bad:"holders sit on extreme profits"},
+  puell:{good:"miner income is far below its yearly norm",n:"miner income is near its yearly norm",warn:"miner income is well above its yearly norm",bad:"miner income is at an extreme"}};
+function verdict(c,title){
+  const S=c.series,f=c.o.fmt||(v=>num(v)),D=i=>S[i]&&S[i].d&&S[i].d.v.length?S[i].d:null,L=i=>last(D(i)),P=B&&last(B.price);
+  const vs=(a,b)=>a&&b?`${pct(Math.abs(a/b-1)*100,0)} ${a>=b?"above":"below"}`:null;
+  const trend=i=>{const a=ago(D(i),30),b=L(i);if(a==null||b==null)return"";
+    if(/%$/.test(f(b))){const d=b-a;return Math.abs(d)<.05?", flat over 30 days":`, ${d>0?"up":"down"} ${Math.abs(d).toFixed(1)} points over 30 days`}
+    if(!a)return"";const d=(b/a-1)*100;return Math.abs(d)<.5?", flat over 30 days":`, ${d>0?"up":"down"} ${pct(Math.abs(d))} over 30 days`};
+  const v=L(0),id=c.el.id.replace(/^[cu]-/,"");if(v==null)return null;
+  const zk={mvrv:"mvrv",z:"z",nupl:"nupl",may:"mayer",pu:"puell",fg:"fg",prof:"profit"}[id];
+  if(zk){const [l,k]=Z[zk](v),lab=l.replace(/^[▲▼●] /,"");
+    if(zk==="mayer")return[`${f(v)}×: price is ${vs(v,1)} its 200-day average (${{good:"cheap zone",n:"normal range",warn:"stretched",bad:"overextended"}[k]})`,k];
+    if(zk==="profit")return[`${pct(v,0)} of coins are in profit (${lab.toLowerCase()})`,k];
+    if(zk==="fg")return[`Fear & Greed ${f(v)}: ${lab.toLowerCase()}`,k];
+    return[`${S[0].name} ${f(v)}: ${lab.toLowerCase()}; ${VX[zk][k]}`,k]}
+  switch(id){
+    case"cb":{const r=L(1),st=L(2);return P&&r?[`Price is ${vs(P,r)} the realized price`+(st?` and ${vs(P,st)} what recent buyers paid`:""),P<r?"good":st&&P<st?"warn":"n"]:null}
+    case"mb":{const m=L(1);return P&&m?[`Price is ${(P/m).toFixed(2)}× its 200-day average; 0.8× has been cheap, 2.4× hot`,P/m<.8?"good":P/m>2.4?"bad":"n"]:null}
+    case"zb":{const z0=L(1),z3=L(2),z7=L(3);if(!P||!z0)return null;return P<z0?["Price is below realized value (Z = 0), a deep value zone","good"]:z3&&P<z3?["Price sits between the Z = 0 and Z = 3 levels, a neutral stretch","n"]:z7&&P<z7?["Price sits between Z = 3 and Z = 7, running warm","warn"]:["Price is above the Z = 7 level, the top zone","bad"]}
+    case"tmm":{const t=L(1),i=L(2);return P&&t?[`Price is ${vs(P,t)} the true market mean`+(i?` and ${vs(P,i)} the investor price`:""),P<t?"good":"n"]:null}
+    case"sopr":return v<1?["Coins are moving at a loss on average, a common sign of capitulation","warn"]:[`Coins are moving at a profit on average (${f(v)})`,"n"];
+    case"nrpl":case"pl":return[`Holders are realizing a net ${v<0?"loss":"profit"} of ${usd(Math.abs(v))} a day`,v<0?"warn":"n"];
+    case"cdd":{const d=D(0),w=d.v.slice(-365),m=w.reduce((a,b)=>a+b,0)/w.length;return m?[`Old coins are moving at ${(v/m).toFixed(1)}× their 1-year average pace`,v/m>2?"warn":"n"]:null}
+    case"vdd":if(c.el.id!=="c-vdd")break;return[`${f(v)}: `+(v>=2.9?"old coins are selling into strength, a top signal":v>=1?"old coins are a little more active than usual":"old coins are quieter than usual"),v>=2.9?"bad":"n"];
+    case"xf":return[v>0?`About ${f(v)} a day is leaving exchanges on net, a sign of holding`:`About ${f(Math.abs(v))} a day is moving onto exchanges on net, which can mean selling`,"n"];
+    case"etf":{const w=D(0).v.slice(-7).reduce((a,b)=>a+b,0);return[`ETFs ${w>=0?"bought":"sold"} ${num(Math.abs(w),0)} ₿ net over the last 7 trading days`,"n"]}
+    case"cbp":return[v>=0?"US buyers on Coinbase pay a premium, a sign of US demand":"Coinbase trades at a discount, so US demand is soft","n"];
+    case"fr":return[v>=0?"Funding is positive: longs pay shorts, so traders lean long":"Funding is negative: shorts pay longs, so traders lean short",v>0&&Math.abs(v)>.05?"warn":"n"];
+  }
+  const t=S.filter(x=>x&&x.d).length>1?`${title} (${S[0].name})`:title;
+  if(c.o.bars)return[`${t}: latest ${f(v)}`,"n"];
+  return[`${t}: ${f(v)}${trend(0)}`,"n"];
+}
 // Full-screen view: the chart box itself goes fixed over the page, so its legend, own time bar and tooltip come with it.
 // Back (browser or phone), Escape or the close button return to the same spot on the page.
 let FULL=null,fullY=0;
@@ -527,19 +581,23 @@ async snap(el){
   const p7=ago(B.price,7),p30=ago(B.price,30);
   const nv=last(nupl),pr=last(prof);
   const rows=[
-    ["MVRV",num(last(B.mvrv)),"mvrv",last(B.mvrv),lastT(B.mvrv)],
-    ["MVRV Z-score",num(last(B.z)),"z",last(B.z),lastT(B.z)],
-    ["NUPL",num(nv),"nupl",nv,lastT(nupl)],
-    ["STH MVRV",num(last(sthMV)),"sthmvrv",last(sthMV),lastT(sthMV)],
-    ["% supply in profit",pct(pr),"profit",pr,lastT(prof)],
-    ["SOPR",num(last(sopr),3),"sopr",last(sopr),lastT(sopr)],
-    ["STH SOPR",num(last(sthSopr),3),"sopr",last(sthSopr),lastT(sthSopr)],
-    ["Mayer multiple",num(may),"mayer",may,lp?Math.floor(Date.now()/DAY):lastT(B.price)],
-    ["Puell multiple",num(pu),"puell",pu,lastT(iss)],
-    ["Fear & Greed",lf?lf.v+" "+lf.cls:num(last(fg),0),"fg",lf?lf.v:last(fg),lf?lf.t:lastT(fg)],
+    ["MVRV",num(last(B.mvrv)),"mvrv",last(B.mvrv),lastT(B.mvrv),"val:c-mvrv"],
+    ["MVRV Z-score",num(last(B.z)),"z",last(B.z),lastT(B.z),"val:c-z"],
+    ["NUPL",num(nv),"nupl",nv,lastT(nupl),"pnl:c-nupl"],
+    ["STH MVRV",num(last(sthMV)),"sthmvrv",last(sthMV),lastT(sthMV),"val:c-mvrv"],
+    ["% supply in profit",pct(pr),"profit",pr,lastT(prof),"pnl:c-prof"],
+    ["SOPR",num(last(sopr),3),"sopr",last(sopr),lastT(sopr),"pnl:c-sopr"],
+    ["STH SOPR",num(last(sthSopr),3),"sopr",last(sthSopr),lastT(sthSopr),"pnl:c-sopr"],
+    ["Mayer multiple",num(may),"mayer",may,lp?Math.floor(Date.now()/DAY):lastT(B.price),"val:c-may"],
+    ["Puell multiple",num(pu),"puell",pu,lastT(iss),"mine:c-pu"],
+    ["Fear & Greed",lf?lf.v+" "+lf.cls:num(last(fg),0),"fg",lf?lf.v:last(fg),lf?lf.t:lastT(fg),"deriv:c-fg"],
   ];
   const vote=rows.map(r=>r[3]==null?0:(Z[r[2]](r[3])[1]==="good"?1:Z[r[2]](r[3])[1]==="bad"?-1:0)),sc=vote.reduce((a,b)=>a+b,0),cnt=rows.filter(r=>r[3]!=null).length;
   el.innerHTML=`<div class="big"><b id="lp">${usd(p)}</b><span class="mono sub" id="lpt">${lp?"● LIVE":"Daily close"}</span><div class="sub">7d ${ch(p7?(p/p7-1)*100:null)}<br>30d ${ch(p30?(p/p30-1)*100:null)}</div></div>
+  <h3>Where the signals stand</h3>
+  ${cnt?(()=>{const g=vote.filter(x=>x>0).length,r=vote.filter(x=>x<0).length,n=cnt-g-r,seg=(k,col)=>k?`<i style="flex:${k};background:${col}"></i>`:"";return`<div class="seg"><div class="seg-h"><span>Cheap<b class="z-good">${g}</b></span><span>Fair<b class="z-n">${n}</b></span><span>Hot<b class="z-bad">${r}</b></span></div><div class="seg-bar" role="img" aria-label="${g} cheap, ${n} fair, ${r} hot">${seg(g,"var(--good)")}${seg(n,"color-mix(in srgb,var(--muted) 45%,transparent)")}${seg(r,"var(--bad)")}</div></div>`})():""}
+  <div class="lead">${cnt?`<b>${sc>0?"▲ Leaning cheap":sc<0?"▼ Leaning hot":"● Mixed"}</b>: ${vote.filter(x=>x>0).length} cheap, ${cnt-vote.filter(x=>x).length} fair and ${vote.filter(x=>x<0).length} hot, out of ${cnt} signals.`:""} Zones use conventional cycle thresholds. Tap a card to open its chart.</div>
+  <div class="sigs">${rows.map((r,i)=>{if(r[3]==null)return`<div class="sig"><span>${r[0]}</span><b>—</b><i class="z-n">no data</i></div>`;const [l,c]=Z[r[2]](r[3]),st=vote[i]>0?["Cheap","good"]:vote[i]<0?["Hot","bad"]:["Fair","n"];return`<button type="button" class="sig" data-go="${r[5]}" title="Open the ${esc(r[0])} chart · as of ${fdate(r[4])}"><span>${r[0]}</span><b>${esc(r[1])}</b><em class="pill p-${st[1]}">${st[0]}</em><i class="z-${c}">${l.replace(/^[▲▼●] /,"")}</i></button>`}).join("")}</div>
   <div class="kpis">
     <div class="kpi"><span>Realized price</span><b>${usd(last(B.rp))}</b><i class="z-n">${vs(p,last(B.rp))}</i></div>
     <div class="kpi"><span>STH cost basis</span><b>${usd(last(sthRP))}</b><i class="z-n">${vs(p,last(sthRP))}</i></div>
@@ -547,12 +605,8 @@ async snap(el){
     <div class="kpi"><span>Market cap</span><b>${usd(last(B.mc))}</b></div>
     <div class="kpi"><span>Realized cap</span><b>${usd(last(B.rc))}</b><i class="z-n">30d ${pct(ago(B.rc,30)?(last(B.rc)/ago(B.rc,30)-1)*100:null,2)}</i></div>
     <div class="kpi"><span>Hashrate</span><b>${hr?num(hashEH(last(sma(hr,7))),0)+" EH/s":"—"}</b><i class="z-n">7-day avg</i></div>
-  </div>
-  <h3>Signal scorecard</h3>
-  ${cnt?(()=>{const g=vote.filter(x=>x>0).length,r=vote.filter(x=>x<0).length,n=cnt-g-r,seg=(k,col)=>k?`<i style="flex:${k};background:${col}"></i>`:"";return`<div class="seg"><div class="seg-h"><span>Value<b class="z-good">${g}</b></span><span>Heated<b class="z-bad">${r}</b></span></div><div class="seg-bar" role="img" aria-label="${g} value, ${n} neutral, ${r} heated">${seg(g,"var(--good)")}${seg(n,"color-mix(in srgb,var(--muted) 45%,transparent)")}${seg(r,"var(--bad)")}</div><div class="seg-f">${g} value · ${n} neutral · ${r} heated · ${cnt} signals</div></div>`})():""}
-  <div class="lead">${cnt?`<b>${sc>0?"▲ Leaning value":sc<0?"▼ Leaning heated":"● Mixed"}</b> — ${vote.filter(x=>x>0).length} value, ${vote.filter(x=>x<0).length} heated, ${cnt-vote.filter(x=>x).length} neutral of ${cnt} signals.`:""} Zones use conventional cycle thresholds.</div>
-  <table><thead><tr><th>Metric</th><th class="n">Value</th><th>Zone</th><th class="n">As of</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${esc(r[1])}</td><td>${zone(r[2],r[3])||'<i class="z-n">no data</i>'}</td><td class="n sub">${fdate(r[4])}</td></tr>`).join("")}</tbody></table>`;
+  </div>`;
+  el.querySelector(".sigs").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goChart(...b.dataset.go.split(":"))});
   if(lp)setInterval(async()=>{const v=await livePrice();if(v){$("lp").textContent=usd(v);$("lpt").textContent="● LIVE "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}},30000);
 },
 async val(el){
@@ -733,12 +787,18 @@ async data(el){
 }};
 
 /* ---------- boot ---------- */
+// Each section draws once; a card tap or a scroll can ask for it, and both get the same promise.
+const RUN={};
+function run(k){return RUN[k]||(RUN[k]=(async()=>{try{await R[k](body(k))}catch(e){console.error(k,e);body(k).innerHTML=`<div class="empty">Couldn't draw this section.</div>`}})())}
+// Jump from a summary card to its chart: draw every section above it first, so nothing loads in later and pushes the chart out of view.
+async function goChart(sec,id){const order=SECTIONS.map(x=>x[0]),i=order.indexOf(sec);$(sec).scrollIntoView({behavior:"smooth",block:"start"});
+  await Promise.all(order.slice(0,i+1).filter(k=>R[k]).map(run));const el=$(id);if(!el)return;
+  requestAnimationFrame(()=>{el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}
 async function boot(){
   try{META=await fetch(DATA+"meta.json?t="+Date.now()).then(r=>r.ok?r.json():null)}catch(e){}
   $("asof").textContent=META?.updated?"Updated "+new Date(META.updated).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Waiting for first data run";
   try{UMETA=await fetch(DATA+"u/meta.json?t="+Date.now()).then(r=>r.ok?r.json():null)}catch(e){}
   B=await base();
-  const run=async k=>{try{await R[k](body(k))}catch(e){console.error(k,e);body(k).innerHTML=`<div class="empty">Couldn't draw this section.</div>`}};
   run("snap");run("live");run("data");
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);run(e.target.id)}}),{rootMargin:"400px"});
   ["val","pnl","hold","utxo","flow","mine","net","deriv"].forEach(k=>io.observe($(k)));
