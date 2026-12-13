@@ -4,6 +4,17 @@ Live page: https://unboxingbitcoin.github.io/btc-onchain/
 
 A phone-first Bitcoin on-chain dashboard with no node to run. It covers valuation, profit and loss, holder cohorts, flows, miners, network activity, derivatives and a live mempool view.
 
+## Designs
+
+- **Graphite** (default): dark charcoal cards, orange section labels, monospace figures.
+- **Classic**: the original pista neo-brutalist look, with its colour themes (Pista, Butter, Sky, Bubblegum, Lilac, Night, Mono, Noir).
+
+The switch sits in the header and is remembered per browser (`oc-design` in localStorage).
+
+## Charts
+
+Indicator charts show BTC price in its own log panel above the indicator, on the same date axis. The **Price** chip turns those panels off for every chart; the BTC price legend item hides it for one chart. Tap any legend item on a multi-line chart to hide or show that line. Hovering or touching a chart shows a tooltip with every value for that day.
+
 ## How it works
 
 - `.github/workflows/nightly.yml` runs twice a day (03:40 and 15:40 UTC). It runs `scripts/fetch.mjs` and force-pushes the results to the `data` branch, so `main` never grows.
