@@ -6,7 +6,7 @@ A phone-first Bitcoin on-chain dashboard with no node to run. It covers valuatio
 
 ## Designs
 
-- **Graphite** (default): dark charcoal cards, orange section labels, monospace figures.
+- **Graphite** (default): rounded cards, orange section labels, monospace figures. Light by default, with a dark mode on the sun/moon button in the header (saved per browser).
 - **Classic**: the original pista neo-brutalist look, with its colour themes (Pista, Butter, Sky, Bubblegum, Lilac, Night, Mono, Noir).
 
 The switch sits in the header and is remembered per browser (`oc-design` in localStorage).

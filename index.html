@@ -7,8 +7,8 @@
 <link rel="icon" id="fav" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" id="tc" content="#1f1f23">
-<script>try{var _d=localStorage.getItem("oc-design")==="classic"?"classic":"graphite";document.documentElement.setAttribute("data-design",_d);var _t=localStorage.getItem("oc-theme");if(_d==="classic")document.getElementById("tc").setAttribute("content",_t==="noir"?"#000000":_t==="mono"?"#ffffff":"#cfe8b0")}catch(e){document.documentElement.setAttribute("data-design","graphite")}</script>
+<meta name="theme-color" id="tc" content="#f4f4f6">
+<script>try{var _d=localStorage.getItem("oc-design")==="classic"?"classic":"graphite";document.documentElement.setAttribute("data-design",_d);var _t=localStorage.getItem("oc-theme");var _m=localStorage.getItem("oc-mode")==="dark"?"dark":"light";if(_d==="graphite"){document.documentElement.setAttribute("data-mode",_m);if(_m==="dark")document.getElementById("tc").setAttribute("content","#1f1f23")}if(_d==="classic")document.getElementById("tc").setAttribute("content",_t==="noir"?"#000000":_t==="mono"?"#ffffff":"#cfe8b0")}catch(e){document.documentElement.setAttribute("data-design","graphite");document.documentElement.setAttribute("data-mode","light")}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="On-Chain">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -149,9 +149,14 @@ header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- Graphite design (default) ---------- */
 html[data-design=graphite]{color-scheme:dark;--bg:#1f1f23;--bg-dot:#1f1f23;--card:#26262b;--soft:#2e2e34;--ink:#f2f2f4;--muted:#a2a2ab;--line:#3a3a42;--hair:#33333a;
   --accent:#f2f2f4;--on-accent:#1f1f23;--good:#34b38a;--bad:#e8706b;--warn:#f59e2c;--pop:#f59e2c;--on-pop:#1f1f23;--label:#f59e2c;
-  --shadow:none;--shadow-sm:none;
+  --shadow:none;--shadow-sm:none;--on-line:#55555f;--tip:#2b2b31;--tip-shadow:0 6px 20px rgba(0,0,0,.45);
   --h1:#e8706b;--h2:#f2c230;--h3:#34b38a;--h4:#22c3e0;--h5:#5b9cf0;
   --c1:#22c3e0;--c2:#e8706b;--c3:#34b38a;--c4:#f59e2c;--c5:#5b9cf0;--c6:#b57be8;--c7:#22c3e0;--c8:#f2c230}
+html[data-design=graphite][data-mode=light]{color-scheme:light;--bg:#f4f4f6;--bg-dot:#f4f4f6;--card:#ffffff;--soft:#f0f0f3;--ink:#18181b;--muted:#62626c;--line:#dcdce2;--hair:#e8e8ed;
+  --accent:#18181b;--on-accent:#ffffff;--good:#12946b;--bad:#d64545;--warn:#e07b0a;--pop:#e07b0a;--on-pop:#18181b;--label:#c2610c;
+  --on-line:#b4b4be;--tip:#ffffff;--tip-shadow:0 6px 20px rgba(24,24,27,.12);
+  --h1:#d64545;--h2:#c08a00;--h3:#12946b;--h4:#0891b2;--h5:#2f6fdb;
+  --c1:#0891b2;--c2:#d64545;--c3:#12946b;--c4:#e07b0a;--c5:#2f6fdb;--c6:#8b5cf6;--c7:#0891b2;--c8:#c08a00}
 html[data-design=graphite],html[data-design=graphite] body{font-family:Inter,system-ui,-apple-system,sans-serif;font-weight:400}
 html[data-design=graphite] body{background-image:none}
 html[data-design=graphite] .sub,html[data-design=graphite] .mono,html[data-design=graphite] .kpi span,html[data-design=graphite] .kpi b,html[data-design=graphite] .kpi i,html[data-design=graphite] .big b,html[data-design=graphite] .legend,html[data-design=graphite] .fig text,html[data-design=graphite] .readout,html[data-design=graphite] .drl,html[data-design=graphite] td.n,html[data-design=graphite] .tip,html[data-design=graphite] .seg-f,html[data-design=graphite] .bars .r b,html[data-design=graphite] .foot,html[data-design=graphite] .empty{font-family:"JetBrains Mono",ui-monospace,monospace}
@@ -161,7 +166,7 @@ html[data-design=graphite] h3{font-weight:700;font-size:15.5px;letter-spacing:-.
 html[data-design=graphite] .lead{font-size:13.5px}
 html[data-design=graphite] .section{border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:20px 18px}
 html[data-design=graphite] .chip,html[data-design=graphite] .icon-btn,html[data-design=graphite] .theme-btn,html[data-design=graphite] .drl button{border-width:1px;box-shadow:none;background:transparent;color:var(--muted);font-weight:600}
-html[data-design=graphite] .chip.on,html[data-design=graphite] .theme-btn.on{background:var(--soft);color:var(--ink);border-color:#55555f}
+html[data-design=graphite] .chip.on,html[data-design=graphite] .theme-btn.on{background:var(--soft);color:var(--ink);border-color:var(--on-line)}
 html[data-design=graphite] nav{border-bottom:1px solid var(--hair)}
 html[data-design=graphite] nav .chip{border-color:transparent;padding:6px 10px}
 html[data-design=graphite] .ctrl .chip{padding:6px 10px}
@@ -197,12 +202,13 @@ html[data-design=graphite] .notice.warn{background:var(--soft);color:var(--ink)}
 html[data-design=graphite] .empty{border:1px dashed var(--line)}
 html[data-design=graphite] summary{font-family:Inter,system-ui,sans-serif;text-decoration:none;color:var(--label);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
 html[data-design=graphite] .live{border:0}
-html[data-design=graphite] .tip{border:1px solid var(--line);background:#2b2b31;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+html[data-design=graphite] .tip{border:1px solid var(--line);background:var(--tip);box-shadow:var(--tip-shadow)}
 html[data-design=graphite] .seg-h{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:.1em}
 html[data-design=graphite] .seg-h b{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:17px}
 html[data-design=graphite] .seg-bar{border:0;height:16px;border-radius:8px;gap:3px}
 html[data-design=graphite] .foot{text-align:left;font-size:11.5px}
 html[data-design=graphite] .fig text.halo{stroke:var(--card)}
+#mode-toggle .i-moon{display:none}html[data-mode=light] #mode-toggle .i-sun{display:none}html[data-mode=light] #mode-toggle .i-moon{display:block}
 </style>
 </head>
 <body>
@@ -214,6 +220,7 @@ html[data-design=graphite] .fig text.halo{stroke:var(--card)}
       <div class="sub" id="asof">Loading…</div>
     </div>
     <div class="design" id="design" role="group" aria-label="Design"><button type="button" data-d="graphite">Graphite</button><button type="button" data-d="classic">Classic</button></div>
+    <button class="icon-btn" id="mode-toggle" type="button" aria-label="Switch to light mode" title="Light or dark"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="icon-btn" id="theme-toggle" aria-label="Classic colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
   </header>
   <div class="themes" id="themes"></div>
@@ -244,25 +251,29 @@ const saveP=()=>{try{localStorage.setItem("oc-prefs",JSON.stringify(store))}catc
 let RANGE=store.range||"4Y",LOG=store.log??true,PX=store.px??true;
 
 /* ---------- design + themes ---------- */
-// Graphite (dark, default) is the main design. Classic keeps the original look and its colour themes.
+// Graphite is the main design, light by default with a dark mode. Classic keeps the original look and its colour themes.
 const THEMES=[["pista","Pista","#cfe8b0"],["butter","Butter","#ffe8a3"],["sky","Sky","#bfe3ff"],["bubblegum","Bubblegum","#ffc9e0"],["lilac","Lilac","#d9ccff"],["night","Night","#121a0f"],["mono","Mono","linear-gradient(135deg,#ffffff 50%,#000000 50%)"],["noir","Noir","#000000"]];
 let DESIGN=(()=>{try{return localStorage.getItem("oc-design")==="classic"?"classic":"graphite"}catch(e){return"graphite"}})();
+let MODE=(()=>{try{return localStorage.getItem("oc-mode")==="dark"?"dark":"light"}catch(e){return"light"}})();
 let THEME=(()=>{try{return localStorage.getItem("oc-theme")}catch(e){return null}})();
 function applyTheme(t){
   t=THEMES.some(x=>x[0]===t)?t:"pista";THEME=t;
   const de=document.documentElement,g=DESIGN==="graphite";
   de.setAttribute("data-design",DESIGN);
+  if(g)de.setAttribute("data-mode",MODE);else de.removeAttribute("data-mode");
   if(g||t==="pista")de.removeAttribute("data-theme");else de.setAttribute("data-theme",t);
-  try{localStorage.setItem("oc-theme",t);localStorage.setItem("oc-design",DESIGN)}catch(e){}
-  const bw=!g&&(t==="mono"||t==="noir"),lg=g?"logo-graphite.svg":bw?"logo-"+t+".svg":"logo.svg";
+  try{localStorage.setItem("oc-theme",t);localStorage.setItem("oc-design",DESIGN);localStorage.setItem("oc-mode",MODE)}catch(e){}
+  const bw=!g&&(t==="mono"||t==="noir"),lg=g?(MODE==="light"?"logo-graphite-light.svg":"logo-graphite.svg"):bw?"logo-"+t+".svg":"logo.svg";
   $("brand-logo").setAttribute("src",lg);$("fav").setAttribute("href",lg);
-  $("tc").setAttribute("content",getComputedStyle(de).getPropertyValue("--bg").trim()||"#1f1f23");
+  $("tc").setAttribute("content",getComputedStyle(de).getPropertyValue("--bg").trim()||"#f4f4f6");
   [...$("design").children].forEach(b=>{b.classList.toggle("on",b.dataset.d===DESIGN);b.setAttribute("aria-pressed",b.dataset.d===DESIGN)});
+  $("mode-toggle").style.display=g?"":"none";$("mode-toggle").setAttribute("aria-label",MODE==="light"?"Switch to dark mode":"Switch to light mode");
   $("theme-toggle").style.display=g?"none":"";if(g)$("themes").classList.remove("open");
   $("themes").innerHTML=`<div class="lbl">Classic colours</div>`+THEMES.map(([k,n,c])=>`<button class="theme-btn${k===t?" on":""}" data-t="${k}"><i style="background:${c}"></i>${n}</button>`).join("");
   redrawAll();
 }
 $("themes").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)applyTheme(b.dataset.t)});
+$("mode-toggle").addEventListener("click",()=>{MODE=MODE==="light"?"dark":"light";applyTheme(THEME)});
 $("theme-toggle").addEventListener("click",()=>$("themes").classList.toggle("open"));
 $("design").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||b.dataset.d===DESIGN)return;DESIGN=b.dataset.d;applyTheme(THEME)});
 
