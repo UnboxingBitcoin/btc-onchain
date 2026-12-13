@@ -81,12 +81,13 @@ td.n,th.n{text-align:right;font-family:"Space Mono",monospace;white-space:nowrap
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:"Space Mono",monospace;font-size:11.5px;margin-top:4px}
 .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .legend svg{width:22px;height:8px}
-.dr{position:relative;height:26px;margin:2px 2px 0}
-.dr .tk{position:absolute;left:0;right:0;top:9px;height:8px;border:2px solid var(--line);border-radius:6px;background:var(--soft)}
-.dr .sel{position:absolute;top:9px;height:8px;background:var(--accent);border-radius:4px}
-.dr input{position:absolute;left:-2px;width:calc(100% + 4px);top:3px;height:20px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
-.dr input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--card);border:2.5px solid var(--line);box-shadow:var(--shadow-sm);cursor:grab}
-.dr input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--card);border:2.5px solid var(--line);cursor:grab}
+.dr{position:relative;height:40px;margin:0 12px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.dr .tk{position:absolute;left:0;right:0;top:16px;height:8px;border:2px solid var(--line);border-radius:6px;background:var(--soft)}
+.dr .sel{position:absolute;top:16px;height:8px;background:var(--accent);border-radius:4px;cursor:grab}
+.dr .th{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--card);border:2.5px solid var(--line);box-shadow:var(--shadow-sm);cursor:grab;transition:transform .12s}
+.dr .th:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dr .th.act{transform:scale(1.18)}
+.dr.drag,.dr.drag .th,.dr.drag .sel{cursor:grabbing}
 .drl{display:flex;justify-content:space-between;align-items:center;font-family:"Space Mono",monospace;font-size:11px;color:var(--muted)}
 .drl button{font:inherit;font-weight:700;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:0 6px;box-shadow:var(--shadow-sm)}
 .drl button:active{transform:translate(2px,2px);box-shadow:none}
@@ -183,10 +184,9 @@ html[data-design=graphite] th{font-family:Inter,system-ui,sans-serif;font-weight
 html[data-design=graphite] td{border-top:1px solid var(--hair)}
 html[data-design=graphite] .fig .grid line{stroke:var(--hair);stroke-width:1}
 html[data-design=graphite] .fig text{font-size:10.5px}
-html[data-design=graphite] .dr .tk{border:0;height:4px;top:11px;background:var(--hair)}
-html[data-design=graphite] .dr .sel{height:4px;top:11px;background:var(--label)}
-html[data-design=graphite] .dr input::-webkit-slider-thumb{width:16px;height:16px;border:2px solid var(--ink);background:var(--bg);box-shadow:none}
-html[data-design=graphite] .dr input::-moz-range-thumb{width:12px;height:12px;border:2px solid var(--ink);background:var(--bg)}
+html[data-design=graphite] .dr .tk{border:0;height:6px;top:17px;background:var(--hair)}
+html[data-design=graphite] .dr .sel{height:6px;top:17px;background:var(--label);border-radius:3px}
+html[data-design=graphite] .dr .th{width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid var(--ink);background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 html[data-design=graphite] .bar{height:8px;border:0;background:var(--hair);margin-top:2px}
 html[data-design=graphite] .bar i{border-radius:99px;background:var(--c5)}
 html[data-design=graphite] .bars .r:nth-child(6n+1) .bar i{background:var(--c7)}
@@ -342,14 +342,38 @@ function rangeCut(){return rangeWin()[0]}
 function curWin(c){const[a,b]=rangeWin();return[Math.max(a,c.fx0),Math.min(b,c.fx1)]}
 const ym=d=>new Date(d*DAY).toLocaleDateString("en-GB",{month:"short",year:"numeric",timeZone:"UTC"});
 function dualRange(el,min,max,a,b,step,on){
-  el.innerHTML=`<div class="tk"></div><div class="sel"></div><input type="range" aria-label="From"><input type="range" aria-label="To">`;
-  const [i1,i2]=el.querySelectorAll("input"),sel=el.querySelector(".sel");
-  for(const i of[i1,i2]){i.min=min;i.max=max;i.step=step}
-  i1.value=a;i2.value=b;
-  const paint=()=>{const w=max-min||1;sel.style.left=((+i1.value-min)/w*100)+"%";sel.style.width=((+i2.value-+i1.value)/w*100)+"%"};
-  const h=e=>{let x=+i1.value,y=+i2.value;if(x>y-step){if(e.target===i1)i1.value=x=y-step;else i2.value=y=x+step}paint();on(x,y)};
-  i1.addEventListener("input",h);i2.addEventListener("input",h);paint();
-  return{set(x,y){i1.value=x;i2.value=y;paint()}};
+  // Custom two-handle slider: the whole bar is the hit area. Press near a handle to move it,
+  // press inside the selection to slide the whole window, press elsewhere to jump the nearest handle.
+  el.innerHTML=`<div class="tk"></div><div class="sel"></div><div class="th" role="slider" tabindex="0" aria-label="From"></div><div class="th" role="slider" tabindex="0" aria-label="To"></div>`;
+  const [t1,t2]=el.querySelectorAll(".th"),sel=el.querySelector(".sel"),W=()=>max-min||1;
+  let x=+a,y=+b,raf=0,mode=null,v0=0,x0=0,y0=0;
+  const pct=v=>(v-min)/W()*100,snap=v=>Math.round((v-min)/step)*step+min;
+  const paint=()=>{t1.style.left=pct(x)+"%";t2.style.left=pct(y)+"%";sel.style.left=pct(x)+"%";sel.style.width=(pct(y)-pct(x))+"%";
+    t1.setAttribute("aria-valuenow",x);t1.setAttribute("aria-valuemin",min);t1.setAttribute("aria-valuemax",y-step);
+    t2.setAttribute("aria-valuenow",y);t2.setAttribute("aria-valuemin",x+step);t2.setAttribute("aria-valuemax",max)};
+  const fire=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;on(x,y)})};
+  const put=(nx,ny)=>{nx=Math.max(min,Math.min(max,snap(nx)));ny=Math.max(min,Math.min(max,snap(ny)));if(nx>ny-step){if(mode===2||mode==="k2")ny=Math.min(max,nx+step);else nx=Math.max(min,ny-step)}if(nx!==x||ny!==y){x=nx;y=ny;paint();fire()}};
+  const val=e=>{const r=el.getBoundingClientRect();return min+(e.clientX-r.left)/r.width*W()};
+  el.addEventListener("pointerdown",e=>{
+    if(e.button>0)return;e.preventDefault();
+    const r=el.getBoundingClientRect(),px=e.clientX-r.left,p1=pct(x)/100*r.width,p2=pct(y)/100*r.width,d1=Math.abs(px-p1),d2=Math.abs(px-p2),near=e.pointerType==="mouse"?16:26;
+    if(Math.min(d1,d2)<=near)mode=d1<d2||(d1===d2&&px<p1)||(d1===d2&&p1===p2&&y>=max)?1:2;
+    else if(px>p1&&px<p2)mode="pan";
+    else{mode=px<p1?1:2;const v=val(e);mode===1?put(v,y):put(x,v)}
+    v0=val(e);x0=x;y0=y;el.setPointerCapture(e.pointerId);el.classList.add("drag");
+    (mode===2?t2:t1).classList.toggle("act",mode!=="pan");
+  });
+  el.addEventListener("pointermove",e=>{if(!mode)return;const v=val(e);
+    if(mode==="pan"){const span=y0-x0,nx=Math.max(min,Math.min(max-span,x0+(v-v0)));put(nx,nx+span)}
+    else if(mode===1)put(v,y);else put(x,v)});
+  const end=()=>{mode=null;el.classList.remove("drag");t1.classList.remove("act");t2.classList.remove("act")};
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);el.addEventListener("lostpointercapture",end);
+  for(const [t,k] of [[t1,"k1"],[t2,"k2"]])t.addEventListener("keydown",e=>{
+    const sm=Math.max(step,snap(min+W()/100)-min),bg=Math.max(step,snap(min+W()/10)-min),d={ArrowLeft:-sm,ArrowDown:-sm,ArrowRight:sm,ArrowUp:sm,PageDown:-bg,PageUp:bg}[e.key];
+    let v=k==="k1"?x:y;if(d!=null)v+=d;else if(e.key==="Home")v=min;else if(e.key==="End")v=max;else return;
+    e.preventDefault();mode=k;k==="k1"?put(v,y):put(x,v);mode=null});
+  paint();
+  return{set(nx,ny){x=+nx;y=+ny;paint()}};
 }
 function draw(c){
   const fig=c.el.querySelector(".fig"),W=fig.clientWidth;if(!W)return;
