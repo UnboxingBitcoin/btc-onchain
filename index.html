@@ -496,7 +496,7 @@ async val(el){
   const [sth,lth,tmm,inv,smv,lmv]=await Promise.all([X("holders","sth_rp","bg-sth-realized-price"),X("holders","lth_rp","bg-lth-realized-price"),S("bg-true-market-mean"),S("bg-investor-price"),X("holders","sth_mvrv","bg-sth-mvrv"),X("holders","lth_mvrv","bg-lth-mvrv")]);
   const ma200=sma(B.price,200);
   chart($("c-cb"),[{name:"Price",d:B.price},{name:"Realized",d:B.rp},{name:"STH",d:sth},{name:"LTH",d:lth},{name:"200W MA",d:sma(B.price,1400)}],{log:"auto",fmt:v=>usd(v,0)});
-  chart($("c-mb"),[{name:"Price",d:B.price},{name:"200D MA",d:ma200},{name:"0.8×",d:ma200&&{t:ma200.t,v:ma200.v.map(x=>x*.8)},c:3},{name:"2.4×",d:ma200&&{t:ma200.t,v:ma200.v.map(x=>x*2.4)},c:2}],{log:"auto",fmt:v=>usd(v,0)});
+  chart($("c-mb"),[{name:"Price",d:B.price},{name:"200D MA",d:ma200,c:5},{name:"0.8×",d:ma200&&{t:ma200.t,v:ma200.v.map(x=>x*.8)},c:3},{name:"2.4×",d:ma200&&{t:ma200.t,v:ma200.v.map(x=>x*2.4)},c:2}],{log:"auto",fmt:v=>usd(v,0)});
   chart($("c-mvrv"),[{name:"MVRV",d:B.mvrv},{name:"STH MVRV",d:smv},{name:"LTH MVRV",d:lmv}],{zones:ZN.mvrv,refs:[{y:1,label:"1.0 cost basis"}],fmt:v=>v.toFixed(2)});
   chart($("c-z"),[{name:"Z-score",d:B.z}],{zones:ZN.z,zfit:[-1,8],fmt:v=>v.toFixed(1)});
   {const sd=zsd(B.mc),lvl=k=>combine(combine(B.rc,sd,(r,d)=>r+k*d),B.sply,(a,b)=>a/b);chart($("c-zb"),[{name:"Price",d:B.price},{name:"Z = 0",d:B.rp,c:3},{name:"Z = 3",d:lvl(3),c:4},{name:"Z = 7",d:lvl(7),c:2}],{log:"auto",fmt:v=>usd(v,0)})}
@@ -560,7 +560,7 @@ async utxo(el){
   chart($("u-sopr"),[{name:"SOPR",d:sma(so,7)},{name:"Adjusted",d:sma(aso,7)},{name:"STH",d:sma(sso,7)}],{refs:[{y:1,label:"1.0"}],fmt:x=>x.toFixed(3)});
   chart($("u-lso"),[{name:"LTH SOPR",d:sma(lso,7)}],{log:"auto",refs:[{y:1,label:"1.0"}],fmt:x=>x.toFixed(2)});
   chart($("u-pl"),[{name:"Net realized P/L",d:sma(np,30)}],{bars:true,zero:true,fmt:x=>usd(x,0)});
-  chart($("u-pl2"),[{name:"Profit",d:sma(rpf,30)},{name:"Loss",d:sma(rls,30)}],{log:"auto",fmt:x=>usd(x,0)});
+  chart($("u-pl2"),[{name:"Profit",d:sma(rpf,30),c:3},{name:"Loss",d:sma(rls,30),c:2}],{log:"auto",fmt:x=>usd(x,0)});
   chart($("u-cdd"),[{name:"CDD 30d",d:sma(cdd,30)}],{fmt:x=>num(x,0)});
   chart($("u-vdd"),[{name:"VDD 30d",d:sma(vdd,30)}],{fmt:x=>usd(x,0)});
   chart($("u-sth"),[{name:"STH supply",d:ssup},{name:"LTH supply",d:lsup}],{fmt:x=>num(x,1)});
