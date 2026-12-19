@@ -100,6 +100,37 @@ def unpack(alias=""):
             f"DIV(MOD({a}p, 100), 10) cb, MOD({a}p, 10) ty")
 
 
+def check_sql(cube_x, utxo_x):
+    return f"""
+WITH a AS (SELECT cd, band, cb, ty, SUM(v) v, SUM(n) n FROM {cube_x} WHERE sd IS NULL GROUP BY 1,2,3,4),
+     b AS (SELECT {unpack()}, v FROM {utxo_x}),
+     bb AS (SELECT cd, band, cb, ty, SUM(v) v, COUNT(*) n FROM b GROUP BY 1,2,3,4)
+SELECT COUNT(*) groups, COUNTIF(a.v IS NULL OR bb.v IS NULL OR a.v != bb.v OR a.n != bb.n) bad,
+       SUM(IFNULL(a.v,0))/1e8 cube_btc, SUM(IFNULL(bb.v,0))/1e8 utxo_btc, SUM(IFNULL(a.n,0)) cube_n, SUM(IFNULL(bb.n,0)) utxo_n
+FROM a FULL JOIN bb USING (cd, band, cb, ty)"""
+
+
+def spent_old_sql(utxo_x, in_x, ei):
+    return f"""SELECT u.k, DIV(u.p, 1000) cdi, MOD(u.p, 1000) l, u.v, i.sdi
+FROM {utxo_x} u JOIN {in_x} i ON i.k = u.k WHERE DIV(u.p, 1000) <= {ei}"""
+
+
+def next_cube_sql(cube, e, so_x, nn_x):
+    dl = lambda x: f"DATE_ADD({GS}, INTERVAL {x} DAY)"
+    lv = "DIV(l, 100) band, DIV(MOD(l, 100), 10) cb, MOD(l, 10) ty"
+    return regroup(f"""{trim_sql(cube, e)}
+UNION ALL SELECT {dl('cdi')} cd, CAST(NULL AS DATE) sd, {lv}, -v, -1 FROM {so_x}
+UNION ALL SELECT {dl('cdi')} cd, {dl('sdi')} sd, {lv}, v, 1 FROM {so_x}
+UNION ALL SELECT {dl('cdi')} cd, IF(sdi IS NULL, NULL, {dl('sdi')}) sd, {lv}, v, 1 FROM {nn_x}""")
+
+
+def compact_sql(utxo_x, spent_x, ei):
+    return f"""SELECT u.k, u.p, u.v FROM {utxo_x} u
+LEFT JOIN (SELECT DISTINCT k FROM {spent_x} WHERE sdi <= {ei}) s ON s.k = u.k
+WHERE s.k IS NULL AND DIV(u.p, 1000) <= {ei}"""
+
+
+
 # ---------- plumbing ----------
 c = None
 billed = 0
@@ -183,9 +214,7 @@ def summary(lines):
 def compact(e):
     ei = gi(e)
     print(f"compacting utxo to day {e} (rows {table(UTXO).num_rows:,}, spent keys {table(SPENT).num_rows:,})")
-    run(f"""SELECT u.k, u.p, u.v FROM `{UTXO}` u
-            LEFT JOIN (SELECT DISTINCT k FROM `{SPENT}` WHERE sdi <= {ei}) s ON s.k = u.k
-            WHERE s.k IS NULL AND DIV(u.p, 1000) <= {ei}""", dest=UTXO)
+    run(compact_sql(f"`{UTXO}`", f"`{SPENT}`", ei), dest=UTXO)
     run(f"SELECT k, sdi FROM `{SPENT}` WHERE FALSE", dest=SPENT)
 
 
@@ -201,19 +230,18 @@ def seed():
     est = run(sql_u, dry=True)
     used = B.month_used(cl())
     print(f"seed day {e}; estimate {est/1e9:.1f} GB; used this month {used/1e9:.1f} GB; guard {B.GUARD/1e9:.0f} GB")
-    if used + est > B.GUARD:
+    ut = table(UTXO)
+    resume = ut is not None and bool(ut.num_rows) and not old
+    if not resume and used + est > B.GUARD:
         sys.exit("ABORT: the seed would pass the monthly guard; try again next month")
     g1 = f"{DS}.cube_g1" if cube != f"{DS}.cube_g1" else f"{DS}.cube_g2"
     run(regroup(trim_sql(cube, e)), dest=g1)
-    run(sql_u, dest=UTXO)
+    if resume:
+        print(f"reusing the unspent table from an earlier seed attempt ({ut.num_rows:,} rows)")
+    else:
+        run(sql_u, dest=UTXO)
     run(f"SELECT CAST(0 AS INT64) k, CAST(0 AS INT64) sdi FROM (SELECT 1) WHERE FALSE", dest=SPENT)
-    chk = one(f"""
-WITH a AS (SELECT cd, band, cb, ty, SUM(v) v, SUM(n) n FROM `{g1}` WHERE sd IS NULL GROUP BY 1,2,3,4),
-     b AS (SELECT {unpack()}, v FROM `{UTXO}`),
-     bb AS (SELECT cd, band, cb, ty, SUM(v) v, COUNT(*) n FROM b GROUP BY 1,2,3,4)
-SELECT COUNT(*) groups, COUNTIF(a.v IS NULL OR bb.v IS NULL OR a.v != bb.v OR a.n != bb.n) bad,
-       SUM(IFNULL(a.v,0))/1e8 cube_btc, SUM(IFNULL(bb.v,0))/1e8 utxo_btc, SUM(IFNULL(a.n,0)) cube_n, SUM(IFNULL(bb.n,0)) utxo_n
-FROM a FULL JOIN bb USING (cd, band, cb, ty)""")
+    chk = one(check_sql(f"`{g1}`", f"`{UTXO}`"))
     lines = [f"seed day {e}", f"unspent BTC: cube {chk.cube_btc:,.4f} / utxo table {chk.utxo_btc:,.4f}",
              f"unspent outputs: cube {chk.cube_n:,} / utxo table {chk.utxo_n:,}",
              f"groups {chk.groups:,}, mismatched {chk.bad:,}", f"billed {billed/1e9:.1f} GB"]
@@ -240,7 +268,7 @@ def daily(out="out_u"):
     d = last_complete_day()
     print(f"cube is complete to {e}; chain data complete to {d}")
     if d <= e:
-        print("nothing new"); return compute(out)
+        print("nothing new"); return
     lo, ei, di = e + dt.timedelta(days=1), gi(e), gi(d)
     # budget: the new days, the unspent table, the cube, plus ~8 GB for rebuilding the metric files
     est = run(in_sql(lo, d), dry=True) + run(out_sql(lo, d), dry=True) + table(UTXO).num_bytes + table(cube).num_bytes + 8e9
@@ -253,21 +281,15 @@ def daily(out="out_u"):
     NI, NN, SO = f"{DS}.stg_in", f"{DS}.stg_new", f"{DS}.stg_spent_old"
     run(in_sql(lo, d), dest=NI)
     run(out_sql(lo, d), dest=NN)
-    run(f"""SELECT u.k, DIV(u.p, 1000) cdi, MOD(u.p, 1000) l, u.v, i.sdi
-            FROM `{UTXO}` u JOIN `{NI}` i ON i.k = u.k WHERE DIV(u.p, 1000) <= {ei}""", dest=SO)
+    run(spent_old_sql(f"`{UTXO}`", f"`{NI}`", ei), dest=SO)
     n_in = table(NI).num_rows
     n_hit = table(SO).num_rows + one(f"SELECT COUNT(*) n FROM `{NN}` WHERE sdi IS NOT NULL").n
     miss = n_in - n_hit
     print(f"inputs {n_in:,}; matched to a known output {n_hit:,}; unmatched {miss:,}")
     if miss > max(10, 1e-5 * n_in):
         sys.exit("ABORT: too many spends point at outputs the unspent table does not know; nothing changed")
-    dl = lambda x: f"DATE_ADD({GS}, INTERVAL {x} DAY)"
-    lv = "DIV(l, 100) band, DIV(MOD(l, 100), 10) cb, MOD(l, 10) ty"
     nxt = f"{DS}.cube_g{int(cube.rsplit('_g', 1)[1]) + 1 if '_g' in cube else 1}"
-    run(regroup(f"""{trim_sql(cube, e)}
-UNION ALL SELECT {dl('cdi')} cd, CAST(NULL AS DATE) sd, {lv}, -v, -1 FROM `{SO}`
-UNION ALL SELECT {dl('cdi')} cd, {dl('sdi')} sd, {lv}, v, 1 FROM `{SO}`
-UNION ALL SELECT {dl('cdi')} cd, IF(sdi IS NULL, NULL, {dl('sdi')}) sd, {lv}, v, 1 FROM `{NN}`"""), dest=nxt)
+    run(next_cube_sql(cube, e, f"`{SO}`", f"`{NN}`"), dest=nxt)
     run(f"SELECT k, cdi*1000 + l p, v FROM `{NN}` WHERE sdi IS NULL", dest=UTXO, mode="WRITE_APPEND")
     run(f"SELECT k, sdi FROM `{SO}`", dest=SPENT, mode="WRITE_APPEND")
     write_state(d, nxt)
@@ -312,11 +334,10 @@ def plan():
         "seed: trim cube (one time)": regroup(trim_sql(cube, e)),
         f"daily: inputs {lo}..{d}": in_sql(lo, d),
         f"daily: outputs {lo}..{d}": out_sql(lo, d),
-        "daily: spends of old coins (stand-in tables)": f"SELECT u.k, DIV(u.p,1000) cdi, MOD(u.p,1000) l, u.v, i.sdi FROM {U} u JOIN {I} i ON i.k=u.k",
-        "daily: new cube (stand-in tables)": regroup(f"""{trim_sql(cube, e)}
-UNION ALL SELECT DATE_ADD({GS}, INTERVAL cdi DAY), CAST(NULL AS DATE), DIV(l,100), DIV(MOD(l,100),10), MOD(l,10), -v, -1 FROM {N}"""),
-        "daily: compaction (stand-in tables)": f"SELECT u.k, u.p, u.v FROM {U} u LEFT JOIN {I} s ON s.k=u.k WHERE s.k IS NULL",
-        "seed check (stand-in tables)": f"SELECT {unpack()}, v FROM {U}",
+        "daily: spends of old coins (stand-in tables)": spent_old_sql(U, I, gi(e)),
+        "daily: new cube (stand-in tables)": next_cube_sql(cube, e, N.replace("CAST(NULL AS INT64) sdi", "CAST(6 AS INT64) sdi"), N),
+        "daily: compaction (stand-in tables)": compact_sql(U, I, gi(e)),
+        "seed check (stand-in unspent table)": check_sql(f"`{cube}`", U),
     }
     for name, sql in Q.items():
         try:
