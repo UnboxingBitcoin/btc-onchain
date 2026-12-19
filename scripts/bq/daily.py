@@ -26,7 +26,7 @@ import backfill as B
 
 PROJECT, DS, P, GS = B.PROJECT, B.DS, B.P, B.GS
 UTXO, SPENT, STATE = f"{DS}.utxo", f"{DS}.spent", f"{DS}.state"
-BUDGET = float(os.environ.get("BQ_BUDGET", 1000e9))   # bytes per calendar month (free tier is 1 TiB = 1099.5 GB)
+BUDGET = float(os.environ.get("BQ_BUDGET", 1050e9))   # bytes per calendar month (free tier is 1 TiB = 1099.5 GB)
 COMPACT_AT = int(os.environ.get("COMPACT_AT", 25_000_000))
 SEED_BACK = 2                                           # days to step back from the cube's last day (it may be partial)
 
@@ -90,8 +90,8 @@ FROM `{cube}` WHERE {DI('cd')} <= {ei}"""
 
 
 def regroup(sql):
-    return f"""SELECT cd, sd, band, cb, ty, SUM(v) v, SUM(n) n FROM ({sql})
-GROUP BY cd, sd, band, cb, ty HAVING SUM(n) != 0"""
+    return f"""SELECT * FROM (SELECT cd, sd, band, cb, ty, SUM(v) v, SUM(n) n FROM ({sql})
+GROUP BY cd, sd, band, cb, ty) WHERE n != 0"""
 
 
 def unpack(alias=""):
@@ -222,6 +222,8 @@ FROM a FULL JOIN bb USING (cd, band, cb, ty)""")
         sys.exit("ABORT: the unspent set does not match the cube; state not written")
     write_state(e, g1)
     keep_alive(g1, UTXO, SPENT, STATE)
+    if cube != g1:   # the trimmed copy replaces it; frees room in a 10 GB sandbox
+        cl().delete_table(cube, not_found_ok=True); print("removed", cube)
 
 
 def daily(out="out_u"):
