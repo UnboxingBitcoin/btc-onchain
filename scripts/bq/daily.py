@@ -105,7 +105,7 @@ def check_sql(cube_x, utxo_x):
 WITH a AS (SELECT cd, band, cb, ty, SUM(v) v, SUM(n) n FROM {cube_x} WHERE sd IS NULL GROUP BY 1,2,3,4),
      b AS (SELECT {unpack()}, v FROM {utxo_x}),
      bb AS (SELECT cd, band, cb, ty, SUM(v) v, COUNT(*) n FROM b GROUP BY 1,2,3,4)
-SELECT COUNT(*) groups, COUNTIF(a.v IS NULL OR bb.v IS NULL OR a.v != bb.v OR a.n != bb.n) bad,
+SELECT COUNT(*) ngroups, COUNTIF(a.v IS NULL OR bb.v IS NULL OR a.v != bb.v OR a.n != bb.n) bad,
        SUM(IFNULL(a.v,0))/1e8 cube_btc, SUM(IFNULL(bb.v,0))/1e8 utxo_btc, SUM(IFNULL(a.n,0)) cube_n, SUM(IFNULL(bb.n,0)) utxo_n
 FROM a FULL JOIN bb USING (cd, band, cb, ty)"""
 
@@ -244,7 +244,7 @@ def seed():
     chk = one(check_sql(f"`{g1}`", f"`{UTXO}`"))
     lines = [f"seed day {e}", f"unspent BTC: cube {chk.cube_btc:,.4f} / utxo table {chk.utxo_btc:,.4f}",
              f"unspent outputs: cube {chk.cube_n:,} / utxo table {chk.utxo_n:,}",
-             f"groups {chk.groups:,}, mismatched {chk.bad:,}", f"billed {billed/1e9:.1f} GB"]
+             f"groups {chk.ngroups:,}, mismatched {chk.bad:,}", f"billed {billed/1e9:.1f} GB"]
     summary(lines)
     if abs(chk.cube_btc - chk.utxo_btc) > 1e-6 * max(chk.cube_btc, 1):
         sys.exit("ABORT: the unspent set does not match the cube; state not written")
