@@ -342,6 +342,19 @@ def plan():
         "daily: new cube (stand-in tables)": next_cube_sql(cube, e, N.replace("CAST(NULL AS INT64) sdi", "CAST(6 AS INT64) sdi"), N),
         "daily: compaction (stand-in tables)": compact_sql(U, I, gi(e)),
         "seed check (stand-in unspent table)": check_sql(f"`{cube}`", U),
+        "weekly: spends of the last 7 days dated by their creating transaction": f"""
+SELECT DATE(t.block_timestamp) cd, i.sd, {BAND.format(x='i.value')} band, IF(t.is_coinbase,1,0) cb, {TY.format(x='i.type')} ty,
+  SUM(CAST(i.value AS FLOAT64)) v, COUNT(*) n
+FROM (SELECT spent_transaction_hash h, value, type, DATE(block_timestamp) sd FROM {P}.inputs`
+      WHERE spent_transaction_hash IS NOT NULL AND {win('block_timestamp', d - dt.timedelta(days=6), d)}) i
+JOIN (SELECT `hash` h, block_timestamp, is_coinbase FROM {P}.transactions` WHERE block_timestamp < {TS(d + dt.timedelta(days=1))}) t USING (h)
+GROUP BY 1,2,3,4,5""",
+        f"catch-up: spends {lo}..{d} dated by their creating transaction": f"""
+SELECT DATE(t.block_timestamp) cd, i.sd, SUM(CAST(i.value AS FLOAT64)) v
+FROM (SELECT spent_transaction_hash h, value, type, DATE(block_timestamp) sd FROM {P}.inputs`
+      WHERE spent_transaction_hash IS NOT NULL AND {win('block_timestamp', lo, d)}) i
+JOIN (SELECT `hash` h, block_timestamp, is_coinbase FROM {P}.transactions` WHERE block_timestamp < {TS(d + dt.timedelta(days=1))}) t USING (h)
+GROUP BY 1,2""",
     }
     for name, sql in Q.items():
         try:
