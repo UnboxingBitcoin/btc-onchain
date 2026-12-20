@@ -161,7 +161,11 @@ def cmd_compute(out="out_u"):
                 d[k][y.sdi.to_numpy()] = y[k].to_numpy() / 1e8
             spent_L[f"{lab}:{nm}"] = d
     print(f"derived-table scans {scan/1e9:.1f} GB")
+    finish(N, days, Pr, cr, cdi, sdi, v, created_L, spent_L, cm, out)
 
+
+def finish(N, days, Pr, cr, cdi, sdi, v, created_L, spent_L, cm, out):
+    """Metric files from the cube's per-day sums. Shared by `compute` (BigQuery) and weekly.py (cube file)."""
     urpd_days = [N - 1 - 30 * k for k in range(0, 25) if N - 1 - 30 * k > 0]
     o, snaps, edges = M.core_metrics(Pr, cr, cdi, sdi, v, urpd_days=urpd_days)
     o = M.derive(Pr, o)

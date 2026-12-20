@@ -1,12 +1,14 @@
 name: bq-backfill
 on:
+  schedule:
+    - cron: "10 5 * * 0"     # Sundays 10:40 IST: add the past week to the cube file and rebuild the holder metrics
   workflow_dispatch:
     inputs:
       step:
-        description: "query = ONE guarded BigQuery scan (uses quota); compute = rebuild metrics from the saved cube (almost free)"
+        description: "weekly = add the days since the cube file (~115 GB, stores nothing in BigQuery); export = copy the BigQuery cube to a release file (free); wplan = free dry run; query = full cube rebuild (large scan); compute = metrics from the BigQuery cube"
         type: choice
-        options: [query, compute]
-        default: query
+        options: [weekly, export, wplan, query, compute]
+        default: plan
       force:
         description: "FORCE=1 rebuilds the cube even if it exists (uses quota again)"
         type: boolean
@@ -23,6 +25,8 @@ jobs:
     env:
       GCP_PROJECT: gen-lang-client-0277591498
       FORCE: ${{ inputs.force && '1' || '0' }}
+      STEP: ${{ inputs.step || 'weekly' }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v2
@@ -34,10 +38,30 @@ jobs:
       - run: pip install google-cloud-bigquery google-cloud-bigquery-storage db-dtypes pyarrow pandas numpy requests
       - name: Run
         working-directory: scripts/bq
-        run: python backfill.py ${{ inputs.step }} "$GITHUB_WORKSPACE/out_u"
-      - name: Publish to data branch
-        if: inputs.step == 'compute'
         run: |
+          case "$STEP" in
+            export) python weekly.py export "$GITHUB_WORKSPACE/out_u" ;;
+            wplan) python weekly.py plan ;;
+            weekly)
+              f=$(gh release view utxo-cube --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -E '^cube-[0-9-]+\.parquet$' | sort | tail -1)
+              [ -n "$f" ] || { echo "no cube file on the utxo-cube release: run step = export first"; exit 1; }
+              gh release download utxo-cube --repo "$GITHUB_REPOSITORY" -p "$f" -D /tmp/cube
+              python weekly.py weekly "$GITHUB_WORKSPACE/out_u" "/tmp/cube/$f" ;;
+            *) python backfill.py "$STEP" "$GITHUB_WORKSPACE/out_u" ;;
+          esac
+      - name: Save the new cube file on the release (keeps the newest two)
+        if: env.STEP == 'export' || env.STEP == 'weekly'
+        run: |
+          ls out_u/*.parquet 2>/dev/null || { echo "no cube file written"; exit 0; }
+          gh release upload utxo-cube --repo "$GITHUB_REPOSITORY" out_u/*.parquet --clobber
+          for p in cube rawcube; do
+            gh release view utxo-cube --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep -E "^$p-[0-9-]+\.parquet$" | sort | head -n -2 |
+              while read -r old; do gh release delete-asset utxo-cube "$old" --repo "$GITHUB_REPOSITORY" -y; done
+          done
+      - name: Publish to data branch
+        if: env.STEP == 'compute' || env.STEP == 'weekly'
+        run: |
+          [ -f out_u/u/meta.json ] || { echo "no new metric files (skipped run)"; exit 0; }
           git clone --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dbranch
           mkdir -p dbranch/u dbranch/csv
           cp -r out_u/u/. dbranch/u/ && cp -r out_u/csv/. dbranch/csv/
@@ -46,7 +70,7 @@ jobs:
           git add -A && (git diff --cached --quiet || git commit -qm "UTXO metrics $(date -u +%F)")
           git push origin data
       - name: Save cube parquet as a release asset
-        if: inputs.step == 'compute'
+        if: env.STEP == 'compute'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
