@@ -320,6 +320,10 @@ def plan():
         t = table(n)
         lines.append(f"{n}: " + (f"{t.num_rows:,} rows, {t.num_bytes/1e9:.2f} GB, expires {t.expires}" if t else "absent"))
     lines.append(f"used this month {B.month_used(cl())/1e9:.1f} GB")
+    try:   # DML is refused in the BigQuery sandbox (no billing account); a dry run costs nothing
+        run(f"DELETE FROM `{cube}` WHERE FALSE", dry=True); lines.append("billing: DML allowed, so billing is on (not the sandbox)")
+    except Exception as ex:
+        lines.append(f"billing: DML refused: {str(ex)[:300]}")
     d = last_complete_day()
     mx = one(f"SELECT MAX(GREATEST(cd, IFNULL(sd, cd))) d FROM `{cube}`").d if table(cube) else None
     e = (st["e"] if st else mx - dt.timedelta(days=SEED_BACK))
